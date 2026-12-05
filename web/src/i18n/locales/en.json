@@ -208,6 +208,8 @@
     "modePhoneOtp": "Phone code",
     "email": "Email",
     "password": "Password",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
     "firstName": "First name",
     "lastName": "Last name",
     "phone": "Phone (optional)",

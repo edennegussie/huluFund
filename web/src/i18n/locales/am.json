@@ -208,6 +208,8 @@
     "modePhoneOtp": "የስልክ ኮድ",
     "email": "ኢሜይል",
     "password": "የይለፍ ቃል",
+    "showPassword": "የይለፍ ቃል አሳይ",
+    "hidePassword": "የይለፍ ቃል ደብቅ",
     "firstName": "ስም",
     "lastName": "የአባት ስም",
     "phone": "ስልክ (አማራጭ)",

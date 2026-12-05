@@ -208,6 +208,8 @@
     "modePhoneOtp": "Koodii bilbilaa",
     "email": "Imeelii",
     "password": "Jecha iccitii",
+    "showPassword": "Jecha iccitii agarsiisi",
+    "hidePassword": "Jecha iccitii dhoksi",
     "firstName": "Maqaa",
     "lastName": "Maqaa abbaa",
     "phone": "Bilbila (filannoo)",

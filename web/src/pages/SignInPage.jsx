@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-do
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 import { safeNextPath } from '../utils/safeNextPath';
+import PasswordInput from '../components/PasswordInput';
 
 const MODES = [
   { id: 'password', labelKey: 'auth.modePassword' },
@@ -140,8 +141,8 @@ export default function SignInPage() {
               </label>
               <label>
                 {t('auth.password')}
-                <input
-                  type="password"
+                <PasswordInput
+                  autoComplete="current-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required

@@ -388,15 +388,20 @@ export default function Layout() {
                 )}
               </div>
             ) : (
-              <div className="gfm-auth-links hide-sm">
+              <div className="gfm-auth-links">
                 <Link
                   to="/signin"
                   className={navLinkClass('/signin')}
                   aria-current={navActive('/signin') ? 'page' : undefined}
+                  onClick={() => setMenuOpen(false)}
                 >
                   {t('nav.signIn')}
                 </Link>
-                <Link to="/signup" className="btn btn-primary gfm-signup-btn">
+                <Link
+                  to="/signup"
+                  className="btn btn-primary gfm-signup-btn hide-sm"
+                  onClick={() => setMenuOpen(false)}
+                >
                   {t('nav.signUp')}
                 </Link>
               </div>
@@ -528,14 +533,9 @@ export default function Layout() {
                 </button>
               </>
             ) : (
-              <>
-                <Link to="/signin" onClick={() => setMenuOpen(false)}>
-                  {t('nav.signIn')}
-                </Link>
-                <Link to="/signup" onClick={() => setMenuOpen(false)}>
-                  {t('nav.signUp')}
-                </Link>
-              </>
+              <Link to="/signup" onClick={() => setMenuOpen(false)}>
+                {t('nav.signUp')}
+              </Link>
             )}
             <LanguageSwitcher variant="mobile" />
           </div>
