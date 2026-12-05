@@ -1,0 +1,124 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: hulufund-db
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-hulufund}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-hulufund_secret}
+      POSTGRES_DB: ${POSTGRES_DB:-hulufund}
+    ports:
+      # Host access is for local development only.
+      - "127.0.0.1:${POSTGRES_PORT:-5434}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-hulufund} -d ${POSTGRES_DB:-hulufund}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - hulufund-net
+
+  payment-service:
+    build:
+      context: ./payment-service
+      dockerfile: Dockerfile
+    container_name: hulufund-payments
+    environment:
+      NODE_ENV: ${NODE_ENV:-development}
+      PORT: 4001
+      PAYMENT_PROVIDER: ${PAYMENT_PROVIDER:-stripe_like}
+      WEBHOOK_SECRET: ${PAYMENT_WEBHOOK_SECRET:-dev_webhook_secret}
+      PAYMENT_SERVICE_API_KEY: ${PAYMENT_SERVICE_API_KEY:-dev_payment_service_key}
+      ALLOW_SANDBOX_PAYMENTS: ${ALLOW_SANDBOX_PAYMENTS:-false}
+    # Only the API talks to this service; never publish it outside the host.
+    ports:
+      - "127.0.0.1:${PAYMENT_PORT:-4001}:4001"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:4001/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - hulufund-net
+
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: hulufund-api
+    environment:
+      NODE_ENV: ${NODE_ENV:-development}
+      PORT: 4000
+      DATABASE_URL: postgres://${POSTGRES_USER:-hulufund}:${POSTGRES_PASSWORD:-hulufund_secret}@db:5432/${POSTGRES_DB:-hulufund}
+      JWT_SECRET: ${JWT_SECRET:-hulufund_dev_jwt_secret_change_me}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-15m}
+      REFRESH_TOKEN_DAYS: ${REFRESH_TOKEN_DAYS:-30}
+      SEED_DEMO_DATA: ${SEED_DEMO_DATA:-}
+      PAYMENT_SERVICE_URL: http://payment-service:4001
+      PAYMENT_WEBHOOK_SECRET: ${PAYMENT_WEBHOOK_SECRET:-dev_webhook_secret}
+      PAYMENT_SERVICE_API_KEY: ${PAYMENT_SERVICE_API_KEY:-dev_payment_service_key}
+      API_LOG_RETENTION_DAYS: ${API_LOG_RETENTION_DAYS:-90}
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:5173,http://localhost:5174}
+      UPLOAD_DIR: /app/uploads
+      SHORT_LINK_BASE: ${SHORT_LINK_BASE:-http://localhost:4000}
+      WEB_APP_URL: ${WEB_APP_URL:-http://localhost:5173}
+    ports:
+      - "${API_PORT:-4000}:4000"
+    volumes:
+      - api_uploads:/app/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+      payment-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:4000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - hulufund-net
+
+  web:
+    build:
+      context: ./web
+      # Default: build frontend in-image. For a faster path after `cd web && npm run build`,
+      # use: WEB_DOCKERFILE=Dockerfile.prebuilt docker compose up --build web
+      dockerfile: ${WEB_DOCKERFILE:-Dockerfile}
+      args:
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:4000}
+    image: hulufund-web
+    container_name: hulufund-web
+    ports:
+      - "${WEB_PORT:-5173}:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    networks:
+      - hulufund-net
+
+  admin-web:
+    build:
+      context: ./admin-web
+      dockerfile: Dockerfile
+      args:
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:4000}
+    image: hulufund-admin-web
+    container_name: hulufund-admin-web
+    ports:
+      - "${ADMIN_WEB_PORT:-5174}:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    networks:
+      - hulufund-net
+
+volumes:
+  postgres_data:
+  api_uploads:
+
+networks:
+  hulufund-net:
+    driver: bridge

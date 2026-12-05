@@ -1,0 +1,53 @@
+#!/usr/bin/env python3
+import json
+from pathlib import Path
+
+p = Path(__file__).resolve().parents[1] / "web/src/i18n/locales/am.json"
+data = json.loads(p.read_text(encoding="utf-8"))
+c = data["create"]
+
+c.update(
+    {
+        "sidebarTitleEvidence": "Trust & Safety \u121b\u1228\u130b\u1308\u132b",
+        "sidebarBodyEvidence": (
+            "\u12e8\u130d\u120d \u1230\u1290\u12f6\u127d \u1208 huluFund "
+            "\u12a0\u1235\u1270\u12f3\u12f3\u122a\u12ce\u127d \u1265\u127b \u1293\u1278\u12cd "
+            "\u2014 \u1260\u12ed\u134b\u12ca \u12a0\u12ed\u1273\u12e9\u121d\u1362"
+        ),
+        "step5": "\u121b\u1228\u130b\u1308\u132b",
+        "step6": "\u130d\u121d\u1308\u121b",
+        "evidenceHeading": "\u1208 Trust & Safety \u12f0\u130b\u134a \u1230\u1290\u12f6\u127d\u1295 \u12eb\u130b\u1229",
+        "evidenceLead": (
+            "\u1273\u122a\u12ad\u12ce\u1295 \u1208\u121b\u1228\u130b\u1308\u1325 "
+            "\u12e8\u121a\u1228\u12f1 \u1230\u1290\u12f6\u127d\u1295 \u12ed\u132b\u1291 "
+            "\u2014 \u1218\u1273\u12c8\u1242\u12eb\u1363 \u12e8\u1215\u12ad\u121b\u1293 \u1218\u1228\u1303\u1363 "
+            "\u1212\u1233\u1266\u127d \u12c8\u12ed\u121d \u120c\u120e\u127d \u1270\u130c\u1262 \u1230\u1290\u12f6\u127d\u1362 "
+            "\u12a0\u121b\u122b\u132d \u1290\u12cd \u130d\u1295 \u12a5\u1295\u1218\u12ad\u122b\u1208\u1295\u1362"
+        ),
+        "evidencePrivateTitle": "\u12e8\u130d\u120d \u2014 \u1208 huluFund \u12a0\u1235\u1270\u12f3\u12f3\u122a\u12ce\u127d \u1265\u127b",
+        "evidencePrivateBody": (
+            "\u12a5\u1290\u12da\u1205 \u134b\u12ed\u120e\u127d \u1260 Trust & Safety \u1261\u12f5\u1295 \u1265\u127b "
+            "\u12ed\u1273\u12eb\u1209\u1362 \u1260\u1273\u122a\u12ad\u12ce \u12c8\u12ed\u121d \u1260\u1218\u12f5\u1228\u12a9 "
+            "\u1260\u12ed\u134b \u12a0\u12ed\u1208\u1240\u1241\u121d\u1362"
+        ),
+        "evidenceExample1": "\u12e8\u1218\u1295\u130d\u1235\u1275 \u1218\u1273\u12c8\u1242\u12eb",
+        "evidenceExample2": "\u12e8\u1215\u12ad\u121b\u1293 \u122a\u1356\u122d\u1275 \u12c8\u12ed\u121d \u12e8\u1206\u1235\u1352\u1273\u120d \u1212\u1233\u1265",
+        "evidenceExample3": "\u12e8\u1275\u121d\u1205\u122d\u1275 \u12ad\u134d\u12eb \u12c8\u12ed\u121d \u12a6\u134a\u1234\u120b\u12ca \u12f0\u1265\u12f3\u1264",
+        "evidenceExample4": "\u1273\u122a\u12ad\u12ce\u1295 \u12e8\u121a\u12f0\u130d\u1349 \u120c\u120e\u127d \u1230\u1290\u12f6\u127d",
+        "evidenceUploadCta": "\u1230\u1290\u12f6\u127d \u12c8\u12ed\u121d \u134e\u1276\u12ce\u127d \u12ed\u132b\u1291",
+        "evidenceTypes": "JPG, PNG, WebP, GIF \u12c8\u12ed\u121d PDF \u00b7 \u12a5\u1235\u12a8 4MB \u00b7 \u12a8\u134d\u1270\u129b 10 \u134b\u12ed\u120e\u127d",
+        "evidenceCount": "{{count}} \u12a8 {{max}} \u134b\u12ed\u120e\u127d \u1270\u12eb\u12ed\u12d8\u12cb\u120d",
+        "evidenceReviewCount": "{{count}} \u12e8\u130d\u120d \u134b\u12ed\u120d(\u12ce\u127d) \u1208 Trust & Safety",
+        "evidenceMaxFiles": "\u12a5\u1235\u12a8 {{count}} \u134b\u12ed\u120e\u127d \u121b\u12eb\u12eb\u12dd \u12ed\u127d\u120b\u1209\u1362",
+        "evidenceInvalid": "\u12a5\u1263\u12ad\u12ce \u121d\u1235\u120d \u12c8\u12ed\u121d PDF \u12ed\u121d\u1228\u1321\u1362",
+        "evidenceTooLarge": "\u12a5\u12eb\u1295\u12f3\u1295\u12f1 \u134b\u12ed\u120d 4MB \u12c8\u12ed\u121d \u12eb\u1290\u1230 \u1218\u1206\u1295 \u12a0\u1208\u1260\u1275\u1362",
+        "evidenceUploadFailed": "\u1230\u1290\u12f5 \u1218\u132b\u1295 \u12a0\u120d\u1270\u127b\u1208\u121d\u1362 \u12a5\u1295\u12f0\u1308\u1293 \u12ed\u121e\u12ad\u1229\u1362",
+    }
+)
+
+p.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+print("am evidence keys fixed")
+for k, v in c.items():
+    if isinstance(v, str) and "\ufffd" in v:
+        raise SystemExit(f"bad key {k}: {v!r}")
+print("clean")

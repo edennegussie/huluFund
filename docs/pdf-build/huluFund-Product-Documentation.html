@@ -1,0 +1,1577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>huluFund — Product &amp; Technical Documentation</title>
+  <style>
+    @page { size: A4; margin: 16mm 14mm 18mm 14mm; }
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+      font-size: 10pt;
+      line-height: 1.42;
+      color: #102416;
+      margin: 0;
+    }
+    h1 {
+      color: #102416;
+      font-size: 18pt;
+      border-bottom: 3px solid #abc902;
+      padding-bottom: 5px;
+      margin-top: 24pt;
+      page-break-before: always;
+      page-break-after: avoid;
+    }
+    h1:first-of-type { page-break-before: avoid; margin-top: 0; }
+    h2 {
+      color: #9e0c69;
+      font-size: 13pt;
+      margin-top: 16pt;
+      page-break-after: avoid;
+    }
+    h3 {
+      color: #102416;
+      font-size: 11.5pt;
+      margin-top: 12pt;
+      page-break-after: avoid;
+    }
+    h4 {
+      font-size: 10.5pt;
+      margin-top: 10pt;
+      page-break-after: avoid;
+    }
+    p, li { orphans: 3; widows: 3; }
+    a { color: #9e0c69; text-decoration: none; }
+    code {
+      font-family: Consolas, "Liberation Mono", monospace;
+      font-size: 8.5pt;
+      background: #f3f5e8;
+      padding: 1px 3px;
+      border-radius: 2px;
+    }
+    pre {
+      background: #f3f5e8;
+      border: 1px solid #d5dcb0;
+      border-left: 4px solid #abc902;
+      padding: 8px 10px;
+      overflow-x: auto;
+      font-size: 8pt;
+      line-height: 1.3;
+      page-break-inside: avoid;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    pre code { background: none; padding: 0; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0 12px;
+      font-size: 8pt;
+    }
+    thead { display: table-header-group; }
+    tr { page-break-inside: avoid; }
+    th, td {
+      border: 1px solid #c5cc9a;
+      padding: 4px 5px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: #abc902; color: #102416; font-weight: 600; }
+    tr:nth-child(even) td { background: #f8f9f0; }
+    ul, ol { padding-left: 1.25em; margin: 6px 0; }
+    hr { border: none; border-top: 1px solid #d5dcb0; margin: 18px 0; }
+    .cover {
+      text-align: center;
+      padding: 80px 20px 50px;
+      page-break-after: always;
+    }
+    .cover .brand { font-size: 34pt; font-weight: 700; margin-bottom: 8px; }
+    .cover .brand .hulu { color: #abc902; }
+    .cover .brand .fund { color: #9e0c69; }
+    .cover .subtitle { font-size: 15pt; margin: 12px 0 28px; }
+    .cover .meta { font-size: 10.5pt; color: #4a5a4a; line-height: 1.7; }
+    .toc { page-break-after: always; }
+    .toc h1 { page-break-before: avoid; }
+    .toc ol { font-size: 11pt; line-height: 1.85; }
+  </style>
+</head>
+<body>
+  <section class="cover">
+    <div class="brand"><span class="hulu">hulu</span><span class="fund">Fund</span></div>
+    <div class="subtitle">Product &amp; Technical Documentation</div>
+    <div class="meta">
+      Version 1.0<br/>
+      21 October 2026<br/><br/>
+      Overview · BRD · SRS · User Flows · Technical Design · Testing<br/>
+      Derived from application source code
+    </div>
+  </section>
+  <section class="toc">
+    <h1>Table of Contents</h1>
+    <ol>
+      <li>Document 0 — Basic Description (Layman)</li>
+      <li>Document 1 — Business Requirements Document (BRD)</li>
+      <li>Document 2 — Software Requirements Specification (SRS)</li>
+      <li>Document 3 — Product: User Flows</li>
+      <li>Document 4 — Technical Design</li>
+      <li>Document 5 — Testing</li>
+      <li>Appendix A — Known Gaps</li>
+      <li>Appendix B — Demo Accounts</li>
+      <li>Appendix C — Brand</li>
+    </ol>
+  </section>
+  <h1>huluFund — Product &amp; Technical Documentation</h1>
+<p><strong>Version:</strong> 1.0  </p>
+<p><strong>Date:</strong> 21 October 2026  </p>
+<p><strong>Source of truth:</strong> Application code (backend routes, database schema, payment service, web &amp; admin-web)</p>
+<hr/>
+<h1>Document 0: Basic Description (Layman)</h1>
+<h2>What huluFund is</h2>
+<p>huluFund is a fundraising website for Ethiopia, similar to GoFundMe. Anyone can start a page (a <strong>fundraiser</strong>) that asks the public for money for a cause — medical bills, school fees, funerals, churches or mosques, small businesses, community projects. Other people visit the page, read the story, and donate.</p>
+<p>The site works in <strong>English</strong>, <strong>Amharic</strong>, and <strong>Afaan Oromoo</strong>. Amounts are shown in Ethiopian Birr (ETB) by default, with US Dollars (USD) as an option.</p>
+<p><strong>Important:</strong> huluFund never holds the money. Payments go through payment providers (card, Telebirr, M-Pesa, CBE Birr, Bank of Abyssinia, Awash Bank, Chapa) toward the organizer or beneficiary. There are no “withdraw” or “payout” screens.</p>
+<h2>What people can do</h2>
+<table><thead><tr>
+<th>Who</th>
+<th>What they can do</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>Visitors (no account)</strong></td>
+<td>Browse and search fundraisers, read stories, see donors, donate (anonymously), leave anonymous comments, share links, contact the huluFund team</td>
+</tr>
+<tr>
+<td><strong>Members (signed in)</strong></td>
+<td>Everything above, plus start and manage fundraisers, post updates, like and report content, message other members, see donation history, verify identity for a badge, manage profile and settings</td>
+</tr>
+<tr>
+<td><strong>Staff</strong></td>
+<td>Use a separate admin website to review and verify fundraisers and identities, handle abuse reports, take down bad content, reply to messages, manage accounts</td>
+</tr>
+<tr>
+<td><strong>Super admins</strong></td>
+<td>Everything managers can do, plus manage the staff team itself</td>
+</tr>
+</tbody></table>
+<h2>How common situations are handled</h2>
+<table><thead><tr>
+<th>Situation</th>
+<th>What happens</th>
+</tr></thead><tbody>
+<tr>
+<td>Fundraiser reaches its goal</td>
+<td>Switches to <strong>Completed</strong> automatically. Organizer can reopen it.</td>
+</tr>
+<tr>
+<td>Payment declined</td>
+<td>Donation recorded as failed; donor sees an error; fundraiser total unchanged.</td>
+</tr>
+<tr>
+<td>Fundraiser looks like a scam</td>
+<td>Members report it. After <strong>15</strong> different people report it, it goes <strong>Under review</strong> and cannot be edited. Staff dismiss or take it down; every reporter gets a message.</td>
+</tr>
+<tr>
+<td>Abusive comment</td>
+<td>Members report it; staff can hide (and later unhide) it.</td>
+</tr>
+<tr>
+<td>Organizer edits a verified fundraiser’s story, goal, or photos</td>
+<td>After a warning, the verified badge is removed until staff re-check.</td>
+</tr>
+<tr>
+<td>Staff close a fundraiser</td>
+<td>Organizer can no longer reopen it themselves.</td>
+</tr>
+<tr>
+<td>Organizer deletes a fundraiser</td>
+<td>Disappears from the site; staff can restore it from a recycle bin.</td>
+</tr>
+<tr>
+<td>Member deactivates their account</td>
+<td>Cannot sign in; staff can reactivate.</td>
+</tr>
+<tr>
+<td>Forgot / never set a password</td>
+<td>Sign in with a one-time code to email or phone, then set a password.</td>
+</tr>
+<tr>
+<td>Stolen login token reused</td>
+<td>Reusing an old session token signs that user out everywhere.</td>
+</tr>
+</tbody></table>
+<hr/>
+<h1>Document 1: Business Requirements Document (BRD)</h1>
+<h2>1.1 Business objectives</h2>
+<ol>
+<li>Give Ethiopians a trusted, local-language way to raise money for personal, community, and faith causes.</li>
+<li>Build donor trust through staff-reviewed <strong>identity verification</strong> (people) and <strong>fundraiser verification</strong> (campaigns), plus visible reporting and moderation.</li>
+<li>Support local payment methods (mobile money and banks) alongside cards.</li>
+<li>Stay out of fund custody — huluFund only moves payment instructions to providers and never keeps a balance.</li>
+</ol>
+<h2>1.2 Scope</h2>
+<h3>In scope (built)</h3>
+<ul>
+<li>Public web app</li>
+<li>Staff admin console</li>
+<li>REST API</li>
+<li>Payment service (currently a sandbox mock)</li>
+<li>PostgreSQL database</li>
+<li>Three languages (en, am, om)</li>
+<li>Currencies ETB and USD</li>
+</ul>
+<h3>Out of scope / not built yet</h3>
+<ul>
+<li>Mobile app (<code>/mobile</code> is a placeholder)</li>
+<li>Real payment provider integrations (mock simulates them)</li>
+<li>Real SMS / email delivery (codes and replies are logged only)</li>
+<li>Payouts and withdrawals</li>
+<li>Fundraiser end dates (<code>end_date</code> exists in DB but unused)</li>
+<li>Users editing or deleting their own comments</li>
+<li>Notifications to donors when an organizer posts an update</li>
+</ul>
+<h2>1.3 Stakeholders and user roles</h2>
+<table><thead><tr>
+<th>Role</th>
+<th>Stored as</th>
+<th>Portal</th>
+<th>Description</th>
+</tr></thead><tbody>
+<tr>
+<td>Guest</td>
+<td>(no account)</td>
+<td>Web</td>
+<td>Unauthenticated visitor</td>
+</tr>
+<tr>
+<td>Member</td>
+<td><code>users.role = 'member'</code> (legacy <code>donor</code>/<code>organizer</code> treated the same)</td>
+<td>Web</td>
+<td>Any public account. “Organizer” and “donor” describe activity on a fundraiser, not account type.</td>
+</tr>
+<tr>
+<td>Organizer</td>
+<td>Member who owns a fundraiser (<code>campaigns.organizer_id</code>)</td>
+<td>Web</td>
+<td>Owner rights on their own fundraisers</td>
+</tr>
+<tr>
+<td>Manager</td>
+<td><code>role = 'manager'</code></td>
+<td>Admin console</td>
+<td>Day-to-day moderation and operations</td>
+</tr>
+<tr>
+<td>Super admin</td>
+<td><code>role = 'super_admin'</code> (legacy <code>admin</code> treated the same)</td>
+<td>Admin console</td>
+<td>Everything a manager can do, plus staff management and catalog take-downs</td>
+</tr>
+<tr>
+<td>Payment provider</td>
+<td>system</td>
+<td>—</td>
+<td>Charges donations; can call back via webhook</td>
+</tr>
+</tbody></table>
+<p><strong>Rule:</strong> Staff cannot sign in to the public web app; members cannot sign in to the admin console.</p>
+<h2>1.4 Business processes</h2>
+<ol>
+<li><strong>Account onboarding</strong> — email/password or one-time code (email/phone); optional identity verification</li>
+<li><strong>Fundraiser creation</strong> — six-step wizard (Basics → Goal → Story → Media → Documents → Review); draft or published</li>
+<li><strong>Fundraiser management</strong> — edit content, media, documents, status, updates, soft delete</li>
+<li><strong>Donation</strong> — amount + payment method → charge → totals update (auto-complete if goal reached)</li>
+<li><strong>Engagement</strong> — comments (one reply level), likes, shares, donor lists, DMs between members</li>
+<li><strong>Trust &amp; safety</strong></li>
+</ol>
+<p>   - Identity (KYC): member submits → staff approve / reject / resubmit</p>
+<p>   - Fundraiser verification: organizer attaches docs → staff verify / remove / request changes</p>
+<p>   - Reporting: report fundraiser or comment → auto-escalate at 15 reports → staff resolve; reporters get notices</p>
+<ol>
+<li><strong>Support</strong> — contact form → staff inbox → replies in member Messages</li>
+<li><strong>Account lifecycle</strong> — self-deactivate; staff deactivate/reactivate; staff account management</li>
+<li><strong>Data recovery</strong> — recycle bin for soft-deleted fundraisers</li>
+</ol>
+<h2>1.5 Functionality matrix by role</h2>
+<p>Legend: ✅ allowed · ❌ not allowed · “own” = only on own records</p>
+<table><thead><tr>
+<th>Capability</th>
+<th>Guest</th>
+<th>Member</th>
+<th>Organizer (own)</th>
+<th>Manager</th>
+<th>Super admin</th>
+</tr></thead><tbody>
+<tr>
+<td>Browse, search, filter by category</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>View public fundraiser (active/paused/completed/closed)</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>View own non-public fundraiser</td>
+<td>❌</td>
+<td>❌</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>View public organizer profile</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Donate (active only); anonymous, message, display name</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>View own donation history</td>
+<td>❌</td>
+<td>✅</td>
+<td>✅</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Comment / reply</td>
+<td>✅ (Anonymous)</td>
+<td>✅</td>
+<td>✅</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Like / unlike comment</td>
+<td>❌</td>
+<td>✅</td>
+<td>✅</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Share (channel recorded)</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Report fundraiser / comment</td>
+<td>❌</td>
+<td>✅ (not own)</td>
+<td>❌ own</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Create fundraiser</td>
+<td>❌</td>
+<td>✅</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Edit fundraiser content / media</td>
+<td>❌</td>
+<td>❌</td>
+<td>✅*</td>
+<td>❌</td>
+<td>❌</td>
+</tr>
+<tr>
+<td>Change status (allowed paths)</td>
+<td>❌</td>
+<td>❌</td>
+<td>✅†</td>
+<td>✅</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Take down (status = removed) from catalog</td>
+<td>❌</td>
+<td>❌</td>
+<td>❌</td>
+<td>❌‡</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Turn comments on/off</td>
+<td>❌</td>
+<td>❌</td>
+<td>✅</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Post / edit / delete updates</td>
+<td>❌</td>
+<td>❌</td>
+<td>✅</td>
+<td>❌</td>
+<td>❌</td>
+</tr>
+<tr>
+<td>Manage supporting documents (max 10)</td>
+<td>❌</td>
+<td>❌</td>
+<td>✅</td>
+<td>view</td>
+<td>view</td>
+</tr>
+<tr>
+<td>Soft-delete fundraiser</td>
+<td>❌</td>
+<td>❌</td>
+<td>✅§</td>
+<td>✅</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Restore deleted fundraiser</td>
+<td>❌</td>
+<td>❌</td>
+<td>❌</td>
+<td>✅</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Mark fundraiser verified / unverified</td>
+<td>❌</td>
+<td>❌</td>
+<td>❌</td>
+<td>✅</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Request changes from organizer</td>
+<td>❌</td>
+<td>❌</td>
+<td>❌</td>
+<td>✅</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Submit identity verification</td>
+<td>❌</td>
+<td>✅</td>
+<td>✅</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Approve / reject / resubmit identity</td>
+<td>❌</td>
+<td>❌</td>
+<td>❌</td>
+<td>✅</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Direct message another member</td>
+<td>❌</td>
+<td>✅‖</td>
+<td>✅</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Contact form</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Reply / status contact messages</td>
+<td>❌</td>
+<td>❌</td>
+<td>❌</td>
+<td>✅</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Edit profile, avatar, bio, visibility, language, phone</td>
+<td>❌</td>
+<td>✅</td>
+<td>✅</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Change / set password</td>
+<td>❌</td>
+<td>✅</td>
+<td>✅</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Self-deactivate</td>
+<td>❌</td>
+<td>✅</td>
+<td>✅</td>
+<td>❌</td>
+<td>❌</td>
+</tr>
+<tr>
+<td>View / deactivate / reactivate members</td>
+<td>❌</td>
+<td>❌</td>
+<td>❌</td>
+<td>✅</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Hide / unhide comments</td>
+<td>❌</td>
+<td>❌</td>
+<td>❌</td>
+<td>✅</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Dashboard, lookup by reference</td>
+<td>❌</td>
+<td>❌</td>
+<td>❌</td>
+<td>✅</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Create / manage staff accounts</td>
+<td>❌</td>
+<td>❌</td>
+<td>❌</td>
+<td>❌</td>
+<td>✅¶</td>
+</tr>
+</tbody></table>
+<p>\* Not when under_review, removed, or deleted  </p>
+<p>† Not when staff-closed  </p>
+<p>‡ Managers take down via report resolution only  </p>
+<p>§ Not when under_review  </p>
+<p>‖ Not staff, not self  </p>
+<p>¶ Not own role or own deactivation</p>
+<hr/>
+<h1>Document 2: Software Requirements Specification (SRS)</h1>
+<h2>2.1 Functional requirements</h2>
+<h3>Authentication (AUTH)</h3>
+<ul>
+<li><strong>AUTH-1:</strong> Password sign-up requires email, password ≥8 chars, first and last name. Phone, locale (en/am/om), country code optional.</li>
+<li><strong>AUTH-2:</strong> OTP sign-up/sign-in via email or phone. Code: 6 digits, 10 minutes, 5 wrong attempts. New request cancels unused prior codes.</li>
+<li><strong>AUTH-3:</strong> Password sign-in accepts email or phone. Phones normalized (<code>09…</code> / <code>9…</code> → <code>+251…</code>).</li>
+<li><strong>AUTH-4:</strong> Session = 15-minute access JWT + 30-day rotating refresh token (stored hashed).</li>
+<li><strong>AUTH-5:</strong> Reusing a refresh token already replaced (&gt;30s later) revokes all sessions for that user.</li>
+<li><strong>AUTH-6:</strong> Password change revokes all devices and issues a new session. OTP-only accounts can set a password without a current one.</li>
+<li><strong>AUTH-7:</strong> Sign-out revokes the presented refresh token.</li>
+</ul>
+<h3>Fundraisers (FR)</h3>
+<ul>
+<li><strong>FR-1:</strong> Create with title, story, goal, currency, category (+ “other” text), beneficiary, summary, location, media, documents, publish flag.</li>
+<li><strong>FR-2:</strong> Slug = URL-form title + timestamp; 9-char hex short code for share links.</li>
+<li><strong>FR-3:</strong> Publish → <code>active</code> + <code>published_at</code>. Documents never block publishing.</li>
+<li><strong>FR-4:</strong> Organizer can edit FR-1 fields plus comments setting and status.</li>
+<li><strong>FR-5:</strong> On a verified fundraiser, changing title/story/summary/goal/category/beneficiary/location/cover/media clears verification.</li>
+<li><strong>FR-6:</strong> Soft delete hides fundraiser from public site; only staff restore.</li>
+<li><strong>FR-7:</strong> Updates: title ≤200, body ≤10,000, optional media; organizer CRUD.</li>
+<li><strong>FR-8:</strong> Up to 10 supporting docs (image/PDF, 4 MB); private by default or public.</li>
+<li><strong>FR-9:</strong> List public statuses (default <code>active</code>), page size 12 (max 100); search title/story.</li>
+<li><strong>FR-10:</strong> <code>GET /:code</code> redirects to fundraiser page or home if not public.</li>
+</ul>
+<h3>Donations (DON)</h3>
+<ul>
+<li><strong>DON-1:</strong> Only <code>active</code>, non-deleted fundraisers. Amount &gt;0 ≤10,000,000; tip ≥0.</li>
+<li><strong>DON-2:</strong> Status path: pending → processing → succeeded | failed.</li>
+<li><strong>DON-3:</strong> Finalize is idempotent — only first transition to <code>succeeded</code> updates totals.</li>
+<li><strong>DON-4:</strong> If new total ≥ goal and status <code>active</code> → <code>completed</code>.</li>
+<li><strong>DON-5:</strong> Anonymous donations show as “Anonymous” everywhere.</li>
+<li><strong>DON-6:</strong> Webhook requires <code>x-webhook-secret</code> header.</li>
+</ul>
+<h3>Engagement (ENG)</h3>
+<ul>
+<li><strong>ENG-1:</strong> Comments 1–2,000 chars on public fundraisers with comments enabled. Reply-to-reply collapses to top-level (one nesting level).</li>
+<li><strong>ENG-2:</strong> Like toggle; one like per user per comment.</li>
+<li><strong>ENG-3:</strong> Shares recorded with channel ≤40 chars.</li>
+<li><strong>ENG-4:</strong> Donor list sort <code>all</code> (newest) or <code>top</code> (largest); max 100.</li>
+<li><strong>ENG-5:</strong> DMs: one conversation per member pair; optional campaign link; body ≤5,000; last-read tracking.</li>
+</ul>
+<h3>Trust &amp; safety (TS)</h3>
+<ul>
+<li><strong>TS-1:</strong> KYC: legal name, DOB (past), nationality, address, city, ID type/number, ID front required; back/selfie optional. Resubmit clears verified.</li>
+<li><strong>TS-2:</strong> Staff: approved | rejected | resubmit; non-approve needs reason. Approve sets <code>users.is_verified</code>.</li>
+<li><strong>TS-3:</strong> Campaign report reasons: fraud, misleading, inappropriate, hate, spam, illegal, other. Comment: harassment, hate, spam, inappropriate, misinformation, other. “Other” needs ≥10 chars detail. One report per user per item.</li>
+<li><strong>TS-4:</strong> 15 distinct reporters → fundraiser <code>under_review</code>.</li>
+<li><strong>TS-5:</strong> Resolve + take-down → <code>removed</code>; sibling open reports auto-resolved; all reporters notified.</li>
+<li><strong>TS-6:</strong> “Request changes” notifies organizer; does not change status.</li>
+</ul>
+<h3>Support (SUP)</h3>
+<ul>
+<li><strong>SUP-1:</strong> Contact: name 2–120, phone 7–40, message 10–5,000. Linked if signed in.</li>
+<li><strong>SUP-2:</strong> Staff reply only to signed-in senders; marks <code>replied</code> + unread for user.</li>
+<li><strong>SUP-3:</strong> <code>origin = admin_notice</code> read-only for staff.</li>
+<li><strong>SUP-4:</strong> Unread count = contact threads + DMs.</li>
+</ul>
+<h3>Administration (ADM)</h3>
+<ul>
+<li><strong>ADM-1:</strong> Dashboard: users, fundraisers by status, verification queue, deleted, reports, pending KYC, unread contact.</li>
+<li><strong>ADM-2:</strong> Human refs: FR-, USR-, DON-, RPT-, MSG-, KYC-, CMT-, UPD-, CNV- from 100001. Staff lookup by ref.</li>
+<li><strong>ADM-3:</strong> Lists filterable/paginated (default 25, max 100).</li>
+<li><strong>ADM-4:</strong> Staff CRUD is super-admin only.</li>
+</ul>
+<h2>2.2 Non-functional requirements</h2>
+<ul>
+<li><strong>i18n:</strong> UI en/am/om; category names in three languages</li>
+<li><strong>Security:</strong> bcrypt passwords (cost 10), OTP hashes (cost 8); private uploads not statically served; secrets redacted in logs; <code>X-Request-Id</code> on every response</li>
+<li><strong>Limits:</strong> JSON 2 MB; images 8 MB; documents 4 MB</li>
+<li><strong>Errors:</strong> Postgres client errors mapped to 400/409 with readable messages</li>
+<li><strong>Deployment:</strong> Docker Compose — db, payment-service, api, web, admin-web with health checks</li>
+<li><strong>Auditing:</strong> <code>updated_by</code>, <code>deleted_by</code>, <code>deactivated_by</code>, <code>reviewed_by</code>, timestamps</li>
+</ul>
+<h2>2.3 Business rules</h2>
+<table><thead><tr>
+<th>ID</th>
+<th>Rule</th>
+</tr></thead><tbody>
+<tr>
+<td>BR-1</td>
+<td>Public statuses: <code>active</code>, <code>paused</code>, <code>completed</code>, <code>closed</code>. Others organizer + staff only.</td>
+</tr>
+<tr>
+<td>BR-2</td>
+<td>Only <code>active</code> fundraisers accept donations.</td>
+</tr>
+<tr>
+<td>BR-3</td>
+<td>Goal cannot go below amount raised; goal &gt;0 ≤1,000,000,000.</td>
+</tr>
+<tr>
+<td>BR-4</td>
+<td><code>under_review</code> / <code>removed</code> / deleted → no edit, docs, or updates.</td>
+</tr>
+<tr>
+<td>BR-5</td>
+<td>Organizer cannot delete while <code>under_review</code>.</td>
+</tr>
+<tr>
+<td>BR-6</td>
+<td>Staff close sets <code>closed_by_staff</code>; organizer cannot change status until staff unlocks.</td>
+</tr>
+<tr>
+<td>BR-7</td>
+<td>Catalog take-down (<code>removed</code>) is super-admin only; managers use report resolution.</td>
+</tr>
+<tr>
+<td>BR-8</td>
+<td>Content edits clear fundraiser verification; status/comments setting do not.</td>
+</tr>
+<tr>
+<td>BR-9</td>
+<td>Beneficiary someone_else/charity requires name; self clears name.</td>
+</tr>
+<tr>
+<td>BR-10</td>
+<td>Category “other” requires reason ≥2 characters.</td>
+</tr>
+<tr>
+<td>BR-11</td>
+<td>Cannot report own fundraiser/comment; one report per item per user.</td>
+</tr>
+<tr>
+<td>BR-12</td>
+<td>15 distinct reporters → <code>under_review</code>.</td>
+</tr>
+<tr>
+<td>BR-13</td>
+<td>Cannot DM self, staff, or deactivated members.</td>
+</tr>
+<tr>
+<td>BR-14</td>
+<td>Staff ↔ public portal sign-in separation.</td>
+</tr>
+<tr>
+<td>BR-15</td>
+<td>Super admins cannot deactivate self or change own role.</td>
+</tr>
+<tr>
+<td>BR-16</td>
+<td>KYC resubmit sets <code>is_verified = false</code> until re-approved.</td>
+</tr>
+<tr>
+<td>BR-17</td>
+<td>Docs/KYC files must be private uploads owned by the submitting user.</td>
+</tr>
+<tr>
+<td>BR-18</td>
+<td>Public document download only if <code>is_public</code> and fundraiser publicly visible.</td>
+</tr>
+<tr>
+<td>BR-19</td>
+<td>Max 20 media, 10 documents, one comment reply level.</td>
+</tr>
+</tbody></table>
+<h2>2.4 Organizer status transitions</h2>
+<table><thead><tr>
+<th>From</th>
+<th>Allowed to</th>
+</tr></thead><tbody>
+<tr>
+<td>draft</td>
+<td>active, hidden</td>
+</tr>
+<tr>
+<td>hidden</td>
+<td>draft, active</td>
+</tr>
+<tr>
+<td>active</td>
+<td>paused, hidden, completed, closed</td>
+</tr>
+<tr>
+<td>paused</td>
+<td>active, hidden, completed, closed</td>
+</tr>
+<tr>
+<td>closed</td>
+<td>active, paused, completed</td>
+</tr>
+<tr>
+<td>completed</td>
+<td>active, paused, closed</td>
+</tr>
+<tr>
+<td>under_review, removed</td>
+<td>none (staff only)</td>
+</tr>
+</tbody></table>
+<p><strong>Automatic:</strong> <code>active</code> → <code>completed</code> when goal reached; public status → <code>under_review</code> at 15 distinct reports.</p>
+<h2>2.5 User stories &amp; acceptance criteria</h2>
+<h3>US-01: Sign up with password</h3>
+<p>As a visitor, I want to create an account with email so I can start fundraising.</p>
+<ul>
+<li><strong>AC1:</strong> Valid email, password, names → 201, role <code>member</code>, session issued, KYC row <code>not_started</code></li>
+<li><strong>AC2:</strong> Duplicate email/phone → 409</li>
+<li><strong>AC3:</strong> Password &lt;8 or invalid phone → 400</li>
+</ul>
+<h3>US-02: Sign up / sign in with OTP</h3>
+<ul>
+<li><strong>AC1:</strong> Request → 6-digit code, 10 min; <code>devCode</code> outside production</li>
+<li><strong>AC2:</strong> Correct code → account/session; email/phone marked verified</li>
+<li><strong>AC3:</strong> Wrong → 401; after 5 → 429; expired → 400</li>
+<li><strong>AC4:</strong> Unknown/deactivated contact → 404; staff → 403</li>
+</ul>
+<h3>US-03: Stay signed in</h3>
+<ul>
+<li><strong>AC1:</strong> Expired access → client refreshes once and retries</li>
+<li><strong>AC2:</strong> Bad refresh → 401 and client signs out</li>
+</ul>
+<h3>US-04: Create fundraiser</h3>
+<ul>
+<li><strong>AC1:</strong> Title 5–150, story 50–20k, goal &gt;0 ≤1e9 else 400 with field errors</li>
+<li><strong>AC2:</strong> <code>publish=true</code> → active + published_at; else draft</li>
+<li><strong>AC3:</strong> First image = cover; YouTube normalized; invalid dropped</li>
+<li><strong>AC4:</strong> Docs not owned by user ignored</li>
+</ul>
+<h3>US-05: Manage fundraiser</h3>
+<ul>
+<li><strong>AC1:</strong> Disallowed status → 400</li>
+<li><strong>AC2:</strong> Staff-closed status change → 403</li>
+<li><strong>AC3:</strong> Content edit on verified → clears verification; status-only keeps it</li>
+<li><strong>AC4:</strong> Non-owner / under_review / removed / deleted → 403</li>
+</ul>
+<h3>US-06: Donate</h3>
+<ul>
+<li><strong>AC1:</strong> Active + successful charge → succeeded; totals increase</li>
+<li><strong>AC2:</strong> Identifier ending <code>0000</code> → failed; 502; totals unchanged</li>
+<li><strong>AC3:</strong> Non-active → 404 / “not accepting”</li>
+<li><strong>AC4:</strong> Anonymous → “Anonymous” in lists</li>
+<li><strong>AC5:</strong> Goal reached → completed</li>
+</ul>
+<h3>US-07: Comment &amp; like</h3>
+<ul>
+<li><strong>AC1:</strong> Guests = Anonymous; members = “First L.”</li>
+<li><strong>AC2:</strong> Comments disabled → 403; non-public → 404</li>
+<li><strong>AC3:</strong> Like toggles; guest like → 401</li>
+</ul>
+<h3>US-08: Report content</h3>
+<ul>
+<li><strong>AC1:</strong> Valid reason → 201 with RPT- ref</li>
+<li><strong>AC2:</strong> Duplicate → 409; own → 400; other &lt;10 chars → 400</li>
+<li><strong>AC3:</strong> 15th distinct reporter → under_review</li>
+</ul>
+<h3>US-09: Get verified (identity)</h3>
+<ul>
+<li><strong>AC1:</strong> Submit with own ID front → pending</li>
+<li><strong>AC2:</strong> Approve → verified; reject/resubmit shows reason</li>
+<li><strong>AC3:</strong> ID number masked to member (<code>****1234</code>)</li>
+</ul>
+<h3>US-10: Staff moderate report</h3>
+<ul>
+<li><strong>AC1:</strong> under_review / resolved / dismissed records reviewer + notice to reporter</li>
+<li><strong>AC2:</strong> Take-down resolves siblings</li>
+<li><strong>AC3:</strong> Unhide restores comment + notifies</li>
+</ul>
+<h3>US-11: Staff verify fundraiser</h3>
+<ul>
+<li><strong>AC1:</strong> Queue = fundraisers with ≥1 document</li>
+<li><strong>AC2:</strong> Verify sets <code>is_verified</code>; request changes ≥10 chars, notice, status unchanged; deactivated organizer → 409</li>
+</ul>
+<h3>US-12: Super admin manages staff</h3>
+<ul>
+<li><strong>AC1:</strong> Create manager/super_admin with unique email + password ≥8</li>
+<li><strong>AC2:</strong> Self deactivate/role change → 400</li>
+<li><strong>AC3:</strong> Manager on <code>/api/admin/staff</code> → 403</li>
+</ul>
+<h3>US-13: Messaging</h3>
+<ul>
+<li><strong>AC1:</strong> Same peer → same conversation</li>
+<li><strong>AC2:</strong> Self → 400; staff → 400; deactivated peer → 409; outsider → 403</li>
+</ul>
+<h3>US-14: Deactivate account</h3>
+<ul>
+<li><strong>AC1:</strong> Sessions revoked; later sign-in → 403</li>
+<li><strong>AC2:</strong> Staff can restore from Deactivated users</li>
+</ul>
+<hr/>
+<h1>Document 3: Product — User Flows</h1>
+<h2>3.1 Fundraiser lifecycle (states)</h2>
+<pre><code>[*] → draft (publish=false) | active (publish=true)
+draft ↔ hidden ↔ active
+active ↔ paused ↔ completed ↔ closed (and combinations per BR-4)
+any public → under_review (15 reports / staff)
+under_review → removed (staff take-down) | restored by staff to other statuses
+Soft delete (deleted_at) is orthogonal; organizer cannot delete while under_review</code></pre>
+<h2>3.2 Public web flows</h2>
+<h3>F1 — Password sign-up</h3>
+<p><code>/signup</code> → Password tab → form → <code>POST /api/auth/signup</code> → tokens in localStorage → home/dashboard</p>
+<h3>F2 — OTP sign-up / sign-in</h3>
+<p><code>/signup</code> or <code>/signin</code> → Email/Phone code → <code>POST /api/auth/otp/request</code> → enter code → <code>POST /api/auth/otp/verify</code> → session</p>
+<h3>F3 — Password sign-in</h3>
+<p><code>/signin</code> → email or phone + password → <code>POST /api/auth/signin</code>  </p>
+<p>Errors: 401 invalid, 403 deactivated, 403 staff, 401 no password yet</p>
+<h3>F4 — Create fundraiser</h3>
+<p><code>/start</code> (auth required):</p>
+<ol>
+<li><strong>Basics</strong> — category (+ other), beneficiary, location</li>
+<li><strong>Goal</strong> — currency; presets ETB 5k/25k/50k/100k, USD 100/500/1k/5k</li>
+<li><strong>Story</strong> — title, summary, story</li>
+<li><strong>Media</strong> — <code>POST /api/uploads/image</code>, YouTube</li>
+<li><strong>Documents</strong> — optional <code>POST /api/uploads/document</code>, private/public</li>
+<li><strong>Review</strong> — Publish or Save draft → <code>POST /api/campaigns</code> → <code>/campaigns/:slug</code></li>
+</ol>
+<h3>F5 — Manage fundraiser</h3>
+<p><code>/campaigns/:slug/manage</code> → edit (<code>PATCH /api/campaigns/:id</code>, confirm if verified) → status controls → updates CRUD → documents CRUD → soft delete</p>
+<h3>F6 — Discover</h3>
+<p>Home (12 active + categories) → <code>/donate</code> → <code>/search?q=</code> → card → <code>/campaigns/:slug</code></p>
+<h3>F7 — Donate</h3>
+<p><code>/donate/:slug</code> → amount presets → name/anonymous/message → method (Telebirr default, M-Pesa, Chapa, card, CBE/BOA/Awash) → <code>POST /api/donations</code> → success or error</p>
+<h3>F8 — Comment / reply / like</h3>
+<p>Campaign page → <code>POST /comments</code> (+ parentId) → <code>POST /comments/:id/like</code></p>
+<h3>F9 — Share</h3>
+<p>Share dialog → copy <code>shortUrl</code> or open channel → <code>POST /api/campaigns/:id/share</code></p>
+<h3>F10 — Report</h3>
+<p>Report dialog → reason + details → <code>POST .../report</code> or <code>.../comments/:id/report</code> → MSG/RPT confirmation → outcome later in Messages</p>
+<h3>F11 — Identity verification</h3>
+<p><code>/kyc</code> → form + private uploads → <code>POST /api/kyc/submit</code> → pending → staff decision visible on <code>/kyc</code> &amp; Settings</p>
+<h3>F12 — Messages</h3>
+<p><code>/messages</code> → support (<code>/api/contact/mine</code>) + DMs → open/read/send; start from profile/campaign via <code>POST /api/messages/conversations</code>; badge from <code>/api/messages/unread-count</code></p>
+<h3>F13 — Contact</h3>
+<p><code>/contact</code> → name, phone, message → <code>POST /api/contact</code> → MSG- ref</p>
+<h3>F14 — Profile &amp; settings</h3>
+<p><code>/profile</code> → <code>PATCH /api/auth/me</code>; <code>/settings</code> → password, deactivate; <code>/profile/:userId</code> public + active fundraisers</p>
+<h3>F15 — Personal dashboards</h3>
+<p><code>/dashboard</code>, <code>/my-fundraisers</code>, <code>/my-donations</code></p>
+<h2>3.3 Admin console flows</h2>
+<h3>A1 — Staff sign-in</h3>
+<p><code>/signin</code> → <code>POST /api/admin/signin</code> → shell; Staff page SA-only</p>
+<h3>A2 — Dashboard &amp; ref lookup</h3>
+<p><code>/</code> → <code>GET /api/admin/dashboard</code>; top bar <code>GET /api/admin/lookup?ref=</code></p>
+<h3>A3 — Fundraiser catalog</h3>
+<p><code>/campaigns</code> → filters → detail → <code>PATCH</code> pause/resume, close/reopen, delete/restore, take-down (SA)</p>
+<h3>A4 — Fundraiser verification</h3>
+<p><code>/verifications/fundraisers</code> → docs → Verify / Remove / Request changes</p>
+<h3>A5 — Identity verification</h3>
+<p><code>/verifications/identity</code> → review → <code>POST /kyc/:userId/review</code></p>
+<h3>A6 — Reported content</h3>
+<p><code>/moderation/fundraisers|comments</code> → detail → under_review / dismiss / take-down / unhide via <code>PATCH /reports/:id</code></p>
+<h3>A7 — Users</h3>
+<p><code>/users</code> → detail → deactivate/reactivate</p>
+<h3>A8 — Deactivated users</h3>
+<p><code>/deactivated-users</code> → restore</p>
+<h3>A9 — Recycle bin</h3>
+<p><code>/recycle-bin</code> → restore fundraiser</p>
+<h3>A10 — Contact inbox</h3>
+<p><code>/messages</code> → reply / archive / status</p>
+<h3>A11 — Staff management (SA)</h3>
+<p><code>/staff</code> → create / edit role / password / active</p>
+<hr/>
+<h1>Document 4: Technical Design</h1>
+<h2>4.1 Architecture</h2>
+<table><thead><tr>
+<th>Service</th>
+<th>Path</th>
+<th>Port</th>
+<th>Role</th>
+</tr></thead><tbody>
+<tr>
+<td>web</td>
+<td><code>/web</code></td>
+<td>5173</td>
+<td>Public React SPA (en/am/om)</td>
+</tr>
+<tr>
+<td>admin-web</td>
+<td><code>/admin-web</code></td>
+<td>5174</td>
+<td>Staff console</td>
+</tr>
+<tr>
+<td>api</td>
+<td><code>/backend</code></td>
+<td>4000</td>
+<td>Auth, campaigns, donations, KYC, admin, short links</td>
+</tr>
+<tr>
+<td>payment-service</td>
+<td><code>/payment-service</code></td>
+<td>4001</td>
+<td>Mock card / Telebirr / M-Pesa / banks / Chapa</td>
+</tr>
+<tr>
+<td>db</td>
+<td><code>/db</code></td>
+<td>5432</td>
+<td>PostgreSQL 16</td>
+</tr>
+<tr>
+<td>mobile</td>
+<td><code>/mobile</code></td>
+<td>—</td>
+<td>Placeholder</td>
+</tr>
+</tbody></table>
+<p><strong>Flow:</strong> Web &amp; Admin → REST + Bearer JWT → API → SQL → Postgres; API → payment intents → payment-service; webhook secret for async finalize; uploads on volume (<code>/uploads</code> public, <code>/uploads/private</code> gated).</p>
+<p><strong>Startup:</strong> API waits for DB → <code>bootstrap.js</code> idempotent schema + optional demo seed.</p>
+<p><strong>Middleware order:</strong> CORS → JSON 2 MB → request logger (<code>api_request_logs</code>, redaction, <code>X-Request-Id</code>) → block static private → static <code>/uploads</code> → routers → error handler.</p>
+<p><strong>Frontend sessions:</strong> localStorage tokens; 401 → single shared refresh → retry once.</p>
+<h2>4.2 Authentication &amp; authorization</h2>
+<table><thead><tr>
+<th>Mechanism</th>
+<th>Detail</th>
+</tr></thead><tbody>
+<tr>
+<td>Access JWT</td>
+<td>HS256; claims <code>{id, email, role, firstName, lastName, locale}</code>; default 15m; <code>Authorization: Bearer</code></td>
+</tr>
+<tr>
+<td>authRequired</td>
+<td>Verify JWT + reload active user from DB (deactivation immediate)</td>
+</tr>
+<tr>
+<td>optionalAuth</td>
+<td>Attach user if valid else guest</td>
+</tr>
+<tr>
+<td>authRequiredAllowQuery</td>
+<td><code>?access_token=</code> for private file <code>&lt;img&gt;</code>/<code>&lt;a&gt;</code></td>
+</tr>
+<tr>
+<td>Refresh</td>
+<td>48 random bytes; SHA-256 in DB; rotate on use; reuse detection (AUTH-5)</td>
+</tr>
+<tr>
+<td>Passwords / OTP</td>
+<td>bcrypt 10 / 8</td>
+</tr>
+<tr>
+<td>requireStaff</td>
+<td>manager, super_admin, admin</td>
+</tr>
+<tr>
+<td>requireSuperAdmin</td>
+<td>super_admin, admin</td>
+</tr>
+<tr>
+<td>Private files</td>
+<td>Staff all; else owner of linked doc/KYC or filename prefix <code>{userId}-</code></td>
+</tr>
+<tr>
+<td>Webhook</td>
+<td><code>x-webhook-secret</code></td>
+</tr>
+</tbody></table>
+<h2>4.3 Entity relationship (summary)</h2>
+<pre><code>users 1──1 kyc_verifications
+users 1──* campaigns (organizer)
+users 1──* donations (donor, nullable)
+users 1──* refresh_tokens
+categories 1──* campaigns
+campaigns 1──* donations | campaign_updates | comments | campaign_media
+             | campaign_verification_docs | shares | content_reports
+comments 1──* comment_likes | replies (parent_id)
+contact_messages 1──* contact_message_replies
+user_conversations 1──* user_messages
+content_reports ──o contact_messages (admin notices)</code></pre>
+<p><strong>FK delete behavior (selected):</strong> CASCADE for media/docs/updates/comments/shares/reports on campaign delete; RESTRICT organizer while campaigns exist; SET NULL for donor_id, reporter_id, many audit columns. App prefers soft delete / deactivate over hard delete.</p>
+<h2>4.4 Database tables &amp; fields</h2>
+<p>All tables have <code>created_at</code>; most have <code>updated_at</code> (trigger). Nine tables have human <code>ref</code> (prefix-NNNNNN from sequences starting 100001).</p>
+<h3>Enums</h3>
+<ul>
+<li><code>user_role</code>: member, donor, organizer, admin, manager, super_admin</li>
+<li><code>kyc_status</code>: not_started, pending, approved, rejected, resubmit</li>
+<li><code>id_document_type</code>: passport, national_id, drivers_license, residence_permit</li>
+<li><code>campaign_status</code>: draft, active, paused, hidden, completed, closed, under_review, removed</li>
+<li><code>beneficiary_type</code>: self, someone_else, charity</li>
+<li><code>donation_status</code>: pending, processing, succeeded, failed, refunded</li>
+</ul>
+<h3>users (+ref USR-)</h3>
+<table><thead><tr>
+<th>Column</th>
+<th>Type</th>
+<th>Notes</th>
+</tr></thead><tbody>
+<tr>
+<td>id</td>
+<td>UUID PK</td>
+<td></td>
+</tr>
+<tr>
+<td>email</td>
+<td>CITEXT UNIQUE</td>
+<td>nullable for phone-only</td>
+</tr>
+<tr>
+<td>password_hash</td>
+<td>TEXT</td>
+<td>null for OTP-only</td>
+</tr>
+<tr>
+<td>first_name, last_name</td>
+<td>VARCHAR(100)</td>
+<td>NOT NULL</td>
+</tr>
+<tr>
+<td>phone</td>
+<td>VARCHAR(30)</td>
+<td>unique when non-empty</td>
+</tr>
+<tr>
+<td>avatar_url, bio</td>
+<td>TEXT</td>
+<td>avatar must be <code>/uploads/...</code></td>
+</tr>
+<tr>
+<td>profile_visibility</td>
+<td>VARCHAR(20)</td>
+<td>private \</td>
+<td>public</td>
+</tr>
+<tr>
+<td>country_code</td>
+<td>CHAR(2)</td>
+<td>default ET</td>
+</tr>
+<tr>
+<td>locale</td>
+<td>VARCHAR(10)</td>
+<td>en \</td>
+<td>am \</td>
+<td>om</td>
+</tr>
+<tr>
+<td>role</td>
+<td>user_role</td>
+<td>default member</td>
+</tr>
+<tr>
+<td>email_verified, phone_verified, is_verified, is_active</td>
+<td>BOOLEAN</td>
+<td></td>
+</tr>
+<tr>
+<td>deactivated_at</td>
+<td>TIMESTAMPTZ</td>
+<td></td>
+</tr>
+<tr>
+<td>deactivated_by, updated_by</td>
+<td>UUID → users</td>
+<td></td>
+</tr>
+</tbody></table>
+<h3>Other core tables</h3>
+<table><thead><tr>
+<th>Table</th>
+<th>Key columns</th>
+<th>Relationships</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>auth_otps</strong></td>
+<td>channel, destination, purpose, code_hash, attempts, expires_at, consumed_at</td>
+<td>No FK to users</td>
+</tr>
+<tr>
+<td><strong>refresh_tokens</strong></td>
+<td>user_id, token_hash, expires_at, revoked_at, replaced_by</td>
+<td>→ users CASCADE</td>
+</tr>
+<tr>
+<td><strong>kyc_verifications</strong> (+KYC-)</td>
+<td>status, legal names, DOB, nationality, address, ID docs URLs, rejection_reason, reviewed_by</td>
+<td>1:1 users</td>
+</tr>
+<tr>
+<td><strong>categories</strong></td>
+<td>slug, name_en/am/om, icon, sort_order</td>
+<td>→ campaigns</td>
+</tr>
+<tr>
+<td><strong>campaigns</strong> (+FR-)</td>
+<td>organizer_id, category_<em>, title, slug, short_code, story, goal/raised, currency, status, is_verified, closed_by_staff, beneficiary_</em>, location_*, allow_comments, published_at, deleted_at/by, updated_by</td>
+<td>→ users, categories</td>
+</tr>
+<tr>
+<td><strong>campaign_media</strong></td>
+<td>media_url, media_type image\</td>
+<td>youtube, caption, sort_order</td>
+<td>→ campaigns CASCADE</td>
+</tr>
+<tr>
+<td><strong>campaign_verification_docs</strong></td>
+<td>file_url, file_name, mime, size, is_public</td>
+<td>→ campaigns CASCADE</td>
+</tr>
+<tr>
+<td><strong>donations</strong> (+DON-)</td>
+<td>campaign_id, donor_id, amount, tip_amount, currency, is_anonymous, donor_display_name, status, payment_intent_id, payment_provider</td>
+<td>→ campaigns RESTRICT, users SET NULL</td>
+</tr>
+<tr>
+<td><strong>campaign_updates</strong> (+UPD-)</td>
+<td>author_id, title, body, media_url</td>
+<td>→ campaigns CASCADE</td>
+</tr>
+<tr>
+<td><strong>comments</strong> (+CMT-)</td>
+<td>user_id, parent_id, body, is_hidden, donation_id</td>
+<td>→ campaigns CASCADE</td>
+</tr>
+<tr>
+<td><strong>comment_likes</strong></td>
+<td>PK (comment_id, user_id)</td>
+<td>CASCADE</td>
+</tr>
+<tr>
+<td><strong>shares</strong></td>
+<td>channel</td>
+<td>→ campaigns CASCADE</td>
+</tr>
+<tr>
+<td><strong>content_reports</strong> (+RPT-)</td>
+<td>target_type, campaign_id, comment_id, reporter_id, reason, status, resolution_notes</td>
+<td>CHECK target consistency; unique per reporter+target</td>
+</tr>
+<tr>
+<td><strong>contact_messages</strong> (+MSG-)</td>
+<td>user_id, name, phone, message, status, origin, unread_for_user, related_report_id</td>
+<td></td>
+</tr>
+<tr>
+<td><strong>contact_message_replies</strong></td>
+<td>message_id, author_id, body</td>
+<td></td>
+</tr>
+<tr>
+<td><strong>user_conversations</strong> (+CNV-)</td>
+<td>user_low_id, user_high_id (ordered unique pair), campaign_id, last_message_<em>, </em>_last_read_at</td>
+<td></td>
+</tr>
+<tr>
+<td><strong>user_messages</strong></td>
+<td>conversation_id, sender_id, body</td>
+<td>no updated_at</td>
+</tr>
+<tr>
+<td><strong>api_request_logs</strong></td>
+<td>request_id, requester_*, method, path, status_code, duration_ms, bodies JSONB redacted</td>
+<td></td>
+</tr>
+</tbody></table>
+<h3>Seeded categories (14)</h3>
+<p>medical, emergency, education, memorial, animals, business, community, creative, family, corridor-development, church, mosque, non-profit, other</p>
+<h2>4.5 API object mapping (FE ↔ BE ↔ DB)</h2>
+<p>API uses <strong>camelCase</strong>; DB uses <strong>snake_case</strong>. Money = JSON number; IDs = UUID strings; timestamps ISO-8601.</p>
+<p><strong>User:</strong> id, ref, email, firstName, lastName, phone, avatarUrl, bio, profileVisibility, countryCode, locale, role, emailVerified, phoneVerified, isVerified, hasPassword, createdAt (+ admin fields)</p>
+<p><strong>Campaign:</strong> id, ref, organizerId, title, slug, shortCode, shortUrl, story, summary, goalAmount, amountRaised, progressPercent, currency, donorCount, coverImageUrl, media[], documents[], status, isVerified, closedByStaff, deletedAt, beneficiary<em>, location</em>, allowComments, category, organizer{}, publishedAt, createdAt, updatedAt</p>
+<p><strong>Donation / Comment / Kyc / VerificationDoc / Report / ContactMessage / Conversation / Message</strong> — as mapped in backend <code>map*</code> helpers (see architecture doc and route mappers).</p>
+<p><strong>Pagination:</strong> <code>{page, limit, total}</code>  </p>
+<p><strong>Errors:</strong> <code>{error, errors?: [{field, message}]}</code></p>
+<h2>4.6 API specification (summary)</h2>
+<p>Base: <code>http://localhost:4000</code>  </p>
+<p>Auth: – none · opt · user · staff · SA</p>
+<h3>System</h3>
+<ul>
+<li><code>GET /health</code>, <code>GET /api</code>, <code>GET /:code</code> (302 short link)</li>
+</ul>
+<h3><code>/api/auth</code></h3>
+<p>signup, signin, refresh, signout, otp/request, otp/verify, me (GET/PATCH), me/password, me/deactivate, profiles/:id</p>
+<h3><code>/api/campaigns</code></h3>
+<p>categories, list, mine, :slugOrId, POST create, PATCH/DELETE/:id, restore, updates CRUD, verification-docs CRUD, public documents GET, comments, like, report, comment report, share, donations list</p>
+<h3><code>/api/donations</code></h3>
+<p>POST create, GET mine, POST webhook</p>
+<h3><code>/api/kyc</code></h3>
+<p>GET me, POST submit</p>
+<h3><code>/api/uploads</code></h3>
+<p>POST image, POST document, GET private/:filename</p>
+<h3><code>/api/contact</code></h3>
+<p>POST, GET mine, unread-count, mark-read</p>
+<h3><code>/api/messages</code></h3>
+<p>unread-count, conversations CRUD-ish, messages, read</p>
+<h3><code>/api/admin</code></h3>
+<p>signin, me, lookup, dashboard, staff (SA), users, deactivated-users, recycle-bin, campaigns, request-changes, reports, comments, kyc review, contact + reply</p>
+<h3>Payment service <code>:4001</code></h3>
+<p><code>GET /health</code>, <code>GET /v1/providers</code>, <code>POST /v1/payment-intents</code>, <code>GET /v1/payment-intents/:id</code>  </p>
+<p>Sandbox decline: identifier ending in <code>0000</code> → 402</p>
+<hr/>
+<h1>Document 5: Testing</h1>
+<h2>5.1 Validation rules (selected)</h2>
+<table><thead><tr>
+<th>Area</th>
+<th>Field</th>
+<th>Rule</th>
+</tr></thead><tbody>
+<tr>
+<td>Sign-up</td>
+<td>email</td>
+<td>valid, unique</td>
+</tr>
+<tr>
+<td></td>
+<td>password</td>
+<td>≥8</td>
+</tr>
+<tr>
+<td></td>
+<td>phone</td>
+<td><code>+\d{10,15}</code> after normalize, unique</td>
+</tr>
+<tr>
+<td>OTP</td>
+<td>code</td>
+<td>4–8 chars; 6-digit; 10 min; 5 attempts</td>
+</tr>
+<tr>
+<td>Fundraiser</td>
+<td>title / story / goal</td>
+<td>5–150 / 50–20k / &gt;0 ≤1e9</td>
+</tr>
+<tr>
+<td></td>
+<td>media / docs</td>
+<td>≤20 / ≤10</td>
+</tr>
+<tr>
+<td>Comment</td>
+<td>body</td>
+<td>1–2000</td>
+</tr>
+<tr>
+<td>Report</td>
+<td>other details</td>
+<td>≥10</td>
+</tr>
+<tr>
+<td>Donation</td>
+<td>amount / tip</td>
+<td>&gt;0 ≤10M / ≥0 ≤10M</td>
+</tr>
+<tr>
+<td>KYC</td>
+<td>DOB</td>
+<td>past ISO date; ID front required own private upload</td>
+</tr>
+<tr>
+<td>Upload</td>
+<td>image / document</td>
+<td>≤8 MB image / ≤4 MB image</td>
+<td>PDF</td>
+</tr>
+<tr>
+<td>Contact</td>
+<td>name/phone/message</td>
+<td>2–120 / 7–40 / 10–5000</td>
+</tr>
+<tr>
+<td>Admin</td>
+<td>request-changes message</td>
+<td>10–2000</td>
+</tr>
+<tr>
+<td>Lists</td>
+<td>page / limit</td>
+<td>≥1 / 1–100</td>
+</tr>
+</tbody></table>
+<h2>5.2 Test cases by flow</h2>
+<h3>Authentication</h3>
+<table><thead><tr>
+<th>ID</th>
+<th>Scenario</th>
+<th>Expected</th>
+</tr></thead><tbody>
+<tr>
+<td>TC-AUTH-01</td>
+<td>Valid password signup</td>
+<td>201, member, KYC not_started</td>
+</tr>
+<tr>
+<td>TC-AUTH-02</td>
+<td>Duplicate email</td>
+<td>409</td>
+</tr>
+<tr>
+<td>TC-AUTH-03</td>
+<td>Short password</td>
+<td>400</td>
+</tr>
+<tr>
+<td>TC-AUTH-04</td>
+<td>Phone <code>0911223344</code></td>
+<td>stored <code>+251911223344</code></td>
+</tr>
+<tr>
+<td>TC-AUTH-06–11</td>
+<td>Sign-in variants</td>
+<td>200 / 401 / 403 as designed</td>
+</tr>
+<tr>
+<td>TC-AUTH-12–18</td>
+<td>OTP request/verify/expiry/attempts</td>
+<td>as AUTH-2</td>
+</tr>
+<tr>
+<td>TC-AUTH-19–21</td>
+<td>Refresh rotate / reuse / silent renew</td>
+<td>as AUTH-4/5</td>
+</tr>
+<tr>
+<td>TC-AUTH-22–26</td>
+<td>Password change &amp; deactivate</td>
+<td>sessions revoked correctly</td>
+</tr>
+<tr>
+<td>TC-AUTH-27–29</td>
+<td>Profile avatar/phone/visibility</td>
+<td>validation &amp; privacy</td>
+</tr>
+</tbody></table>
+<h3>Fundraisers</h3>
+<table><thead><tr>
+<th>ID</th>
+<th>Scenario</th>
+<th>Expected</th>
+</tr></thead><tbody>
+<tr>
+<td>TC-FR-01–09</td>
+<td>Create draft/publish/validation/YouTube/docs</td>
+<td>as FR rules</td>
+</tr>
+<tr>
+<td>TC-FR-10–19</td>
+<td>Visibility, status transitions, verification clear</td>
+<td>as BR-1–8</td>
+</tr>
+<tr>
+<td>TC-FR-20–22</td>
+<td>Soft delete / under_review delete / restore</td>
+<td>organizer vs staff</td>
+</tr>
+<tr>
+<td>TC-FR-23–30</td>
+<td>Updates, docs public/private, list filters, short link</td>
+<td>as FR-7–10</td>
+</tr>
+</tbody></table>
+<h3>Donations</h3>
+<table><thead><tr>
+<th>ID</th>
+<th>Scenario</th>
+<th>Expected</th>
+</tr></thead><tbody>
+<tr>
+<td>TC-DON-01–05</td>
+<td>Telebirr/card/decline/bank/unsupported</td>
+<td>succeed or fail correctly</td>
+</tr>
+<tr>
+<td>TC-DON-06–10</td>
+<td>Non-active, amount, anonymous, goal complete</td>
+<td>as DON rules</td>
+</tr>
+<tr>
+<td>TC-DON-11–15</td>
+<td>Webhook secret, idempotency, tip vs raised</td>
+<td>as DON-3/6</td>
+</tr>
+</tbody></table>
+<h3>Engagement</h3>
+<table><thead><tr>
+<th>ID</th>
+<th>Scenario</th>
+<th>Expected</th>
+</tr></thead><tbody>
+<tr>
+<td>TC-ENG-01–10</td>
+<td>Guest/member comment, nest, like, share, disabled</td>
+<td>as ENG rules</td>
+</tr>
+</tbody></table>
+<h3>Reports &amp; moderation</h3>
+<table><thead><tr>
+<th>ID</th>
+<th>Scenario</th>
+<th>Expected</th>
+</tr></thead><tbody>
+<tr>
+<td>TC-RPT-01–13</td>
+<td>Report, duplicate, 15-threshold, staff actions, notices</td>
+<td>as TS rules</td>
+</tr>
+</tbody></table>
+<h3>KYC</h3>
+<table><thead><tr>
+<th>ID</th>
+<th>Scenario</th>
+<th>Expected</th>
+</tr></thead><tbody>
+<tr>
+<td>TC-KYC-01–12</td>
+<td>Submit, validate, mask, approve/reject, private files</td>
+<td>as TS-1/2</td>
+</tr>
+</tbody></table>
+<h3>Messaging &amp; contact</h3>
+<table><thead><tr>
+<th>ID</th>
+<th>Scenario</th>
+<th>Expected</th>
+</tr></thead><tbody>
+<tr>
+<td>TC-MSG-01–07</td>
+<td>Conversation rules, unread, preview</td>
+<td>as ENG-5</td>
+</tr>
+<tr>
+<td>TC-CON-01–07</td>
+<td>Guest/member contact, staff reply limits</td>
+<td>as SUP</td>
+</tr>
+</tbody></table>
+<h3>Admin</h3>
+<table><thead><tr>
+<th>ID</th>
+<th>Scenario</th>
+<th>Expected</th>
+</tr></thead><tbody>
+<tr>
+<td>TC-ADM-01–22</td>
+<td>Sign-in separation, SA-only staff/take-down, restore, lookup, queues</td>
+<td>as ADM + capabilities</td>
+</tr>
+</tbody></table>
+<h3>Non-functional</h3>
+<table><thead><tr>
+<th>ID</th>
+<th>Scenario</th>
+<th>Expected</th>
+</tr></thead><tbody>
+<tr>
+<td>TC-NF-01–09</td>
+<td>Bad JSON, size limits, logging redaction, CORS, i18n, path traversal, health</td>
+<td>as NFR</td>
+</tr>
+</tbody></table>
+<hr/>
+<h1>Appendix A: Known gaps vs README / intended product</h1>
+<ol>
+<li><strong>Platform tip not offered in UI</strong> — API accepts <code>tipAmount</code>; web always sends <code>0</code>.</li>
+<li><strong>OTP / staff replies not delivered</strong> — console log (+ <code>devCode</code> non-prod) only; no SMS/email provider.</li>
+<li><strong>Payments are mock</strong> — in-memory intents; webhook unused in happy path (finalize in-request).</li>
+<li><strong>No general rate limiting</strong> — OTP attempts capped per code only.</li>
+<li><strong>Organizers can donate to own fundraiser</strong> — not blocked.</li>
+<li><strong>Unused / partial features:</strong> <code>campaigns.end_date</code>, <code>comments.donation_id</code>, update <code>media_url</code> UI, <code>refunded</code> donation status.</li>
+<li><strong>Comment reports never auto-escalate</strong> — 15-report threshold is fundraiser-only; members cannot edit/delete own comments.</li>
+</ol>
+<hr/>
+<h1>Appendix B: Demo accounts (development)</h1>
+<table><thead><tr>
+<th>Email</th>
+<th>Password</th>
+<th>Notes</th>
+</tr></thead><tbody>
+<tr>
+<td>sara@example.com</td>
+<td>Password123!</td>
+<td>Organizer, KYC approved</td>
+</tr>
+<tr>
+<td>dawit@example.com</td>
+<td>Password123!</td>
+<td>Donor</td>
+</tr>
+<tr>
+<td>admin@hulufund.com</td>
+<td>Password123!</td>
+<td>Super admin</td>
+</tr>
+<tr>
+<td>manager@hulufund.com</td>
+<td>Password123!</td>
+<td>Manager</td>
+</tr>
+</tbody></table>
+<hr/>
+<h1>Appendix C: Brand</h1>
+<table><thead><tr>
+<th>Token</th>
+<th>Hex</th>
+<th>Use</th>
+</tr></thead><tbody>
+<tr>
+<td>Primary</td>
+<td><code>#abc902</code></td>
+<td>Main actions, brand “hulu”</td>
+</tr>
+<tr>
+<td>Secondary</td>
+<td><code>#9e0c69</code></td>
+<td>Brand “Fund”, secondary CTAs</td>
+</tr>
+<tr>
+<td>Ink</td>
+<td><code>#102416</code></td>
+<td>Body text</td>
+</tr>
+</tbody></table>
+<hr/>
+<p><em>End of huluFund Product &amp; Technical Documentation</em></p>
+</body>
+</html>
