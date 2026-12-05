@@ -15,7 +15,7 @@ function personName(person) {
 }
 
 export default function DeactivatedUserDetailPage() {
-  const { id } = useParams();
+  const { id: urlKey } = useParams();
   const navigate = useNavigate();
   const { user: me } = useAuth();
   const [payload, setPayload] = useState(null);
@@ -29,9 +29,9 @@ export default function DeactivatedUserDetailPage() {
     setError('');
     setLoading(true);
     try {
-      const next = await api(`/api/admin/users/${id}`);
+      const next = await api(`/api/admin/users/${urlKey}`);
       if (next?.user?.isActive) {
-        navigate(`/users/${id}`, { replace: true });
+        navigate(`/users/${urlKey}`, { replace: true });
         return;
       }
       setPayload(next);
@@ -41,7 +41,7 @@ export default function DeactivatedUserDetailPage() {
     } finally {
       setLoading(false);
     }
-  }, [id, navigate]);
+  }, [urlKey, navigate]);
 
   useEffect(() => {
     load();
@@ -51,7 +51,7 @@ export default function DeactivatedUserDetailPage() {
     setBusy(true);
     setError('');
     try {
-      await api(`/api/admin/deactivated-users/${id}/restore`, { method: 'POST' });
+      await api(`/api/admin/deactivated-users/${urlKey}/restore`, { method: 'POST' });
       setConfirmRestore(false);
       navigate('/deactivated-users');
     } catch (err) {
@@ -197,7 +197,7 @@ export default function DeactivatedUserDetailPage() {
               </div>
               <div className="report-fact">
                 <span className="report-fact-label">User ID</span>
-                <div className="report-fact-value mono">{user.id}</div>
+                <div className="report-fact-value mono">{user.ref}</div>
               </div>
             </div>
           </section>

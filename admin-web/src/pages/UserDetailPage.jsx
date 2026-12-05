@@ -8,7 +8,7 @@ import { canDo } from '../lib/capabilities';
 import RefTag from '../components/RefTag';
 
 export default function UserDetailPage() {
-  const { id } = useParams();
+  const { id: urlKey } = useParams();
   const navigate = useNavigate();
   const { user: me } = useAuth();
   const [payload, setPayload] = useState(null);
@@ -21,14 +21,14 @@ export default function UserDetailPage() {
     setError('');
     if (!silent) setLoading(true);
     try {
-      setPayload(await api(`/api/admin/users/${id}`));
+      setPayload(await api(`/api/admin/users/${urlKey}`));
     } catch (err) {
       setError(err.message);
       if (!silent) setPayload(null);
     } finally {
       if (!silent) setLoading(false);
     }
-  }, [id]);
+  }, [urlKey]);
 
   useEffect(() => {
     load();
@@ -38,7 +38,7 @@ export default function UserDetailPage() {
     setBusy(true);
     setError('');
     try {
-      await api(`/api/admin/users/${id}`, { method: 'PATCH', body });
+      await api(`/api/admin/users/${urlKey}`, { method: 'PATCH', body });
       await load({ silent: true });
     } catch (err) {
       setError(err.message);
@@ -94,7 +94,7 @@ export default function UserDetailPage() {
         <StatusBadge status={user.isActive ? 'active' : 'rejected'} label={user.isActive ? 'Active' : 'Deactivated'} />
         <StatusBadge status={user.kycStatus || 'not_started'} />
         <StatusBadge status={user.role} />
-        <span className="muted mono">{user.id}</span>
+        <span className="muted mono">{user.ref}</span>
       </div>
 
       <div className="fundraiser-content-split">
@@ -245,7 +245,7 @@ export default function UserDetailPage() {
               </div>
               <div className="report-fact">
                 <span className="report-fact-label">User ID</span>
-                <div className="report-fact-value mono">{user.id}</div>
+                <div className="report-fact-value mono">{user.ref}</div>
               </div>
             </div>
 
@@ -265,7 +265,7 @@ export default function UserDetailPage() {
             {!user.isActive ? (
               <p className="muted">
                 This account is deactivated. Open its{' '}
-                <Link to={`/deactivated-users/${user.id}`}>deactivated user view</Link> to restore.
+                <Link to={`/deactivated-users/${user.urlKey}`}>deactivated user view</Link> to restore.
               </p>
             ) : null}
 

@@ -190,7 +190,7 @@ describe('access revocation', () => {
     const member = await h.signUpMember(request);
 
     const res = await request
-      .patch(`/api/admin/users/${member.user.id}`)
+      .patch(`/api/admin/users/${member.user.urlKey}`)
       .set(auth(admin.token))
       .send({ isActive: false });
     assert.equal(res.status, 200, JSON.stringify(res.body));

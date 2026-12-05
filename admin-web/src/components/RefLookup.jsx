@@ -12,10 +12,12 @@ function pathForLookup(hit) {
       return `/fundraisers/${hit.fundraiserId}`;
     case 'user':
       if (hit.userRole && !['member'].includes(hit.userRole)) return '/staff';
-      return hit.userActive === false ? `/deactivated-users/${hit.id}` : `/users/${hit.id}`;
+      return hit.userActive === false
+        ? `/deactivated-users/${hit.urlKey}`
+        : `/users/${hit.urlKey}`;
     case 'kyc':
     case 'conversation':
-      return `/users/${hit.userId}`;
+      return `/users/${hit.userUrlKey}`;
     case 'report':
       return hit.targetType === 'comment'
         ? `/moderation/comments/${hit.id}`

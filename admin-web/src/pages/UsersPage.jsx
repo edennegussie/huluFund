@@ -96,7 +96,7 @@ export default function UsersPage() {
                 <tr
                   key={u.id}
                   className={canView ? 'is-clickable' : undefined}
-                  onClick={canView ? () => navigate(`/users/${u.id}`) : undefined}
+                  onClick={canView ? () => navigate(`/users/${u.urlKey}`) : undefined}
                 >
                   <td>
                     <div className="cell-stack">
@@ -120,7 +120,7 @@ export default function UsersPage() {
                         <button
                           type="button"
                           className="btn ghost sm"
-                          onClick={() => navigate(`/users/${u.id}`)}
+                          onClick={() => navigate(`/users/${u.urlKey}`)}
                         >
                           View
                         </button>

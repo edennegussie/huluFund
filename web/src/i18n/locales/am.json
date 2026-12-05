@@ -477,6 +477,7 @@
     "copied": "ተቀድቷል!",
     "reachMore": "በማጋራት ተጨማሪ ለጋሾችን ያግኙ",
     "reachMoreSub": "በገንዘብ ማሰባሰቢያ ታሪክ ላይ የተመሰረቱ መልእክቶችን እና ፖስተሮችን አዘጋጅተናል።",
+    "shareOn": "አጋራ በ",
     "new": "አዲስ!",
     "backToShare": "ሁሉም የማጋሪያ አማራጮች",
     "qrTitle": "በQR ኮድ ያጋሩ",
@@ -488,6 +489,7 @@
     "shareQr": "QR ኮድ አጋራ",
     "downloadQr": "QR ኮድ አውርድ",
     "channels": {
+      "tiktok": "TikTok",
       "facebook": "Facebook",
       "whatsapp": "WhatsApp",
       "messenger": "Messenger",

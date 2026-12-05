@@ -105,6 +105,7 @@ function publicUser(row) {
   if (!row) return null;
   return {
     id: row.id,
+    urlKey: row.url_key || null,
     ref: row.ref || null,
     email: row.email,
     firstName: row.first_name,

@@ -291,7 +291,7 @@ const REFERENCE_LOOKUPS = {
   FR: { type: 'fundraiser', sql: `SELECT id, title AS label FROM campaigns WHERE ref = $1` },
   USR: {
     type: 'user',
-    sql: `SELECT id, role, is_active,
+    sql: `SELECT id, url_key, role, is_active,
                  TRIM(CONCAT(first_name, ' ', last_name)) AS label FROM users WHERE ref = $1`,
   },
   DON: {
@@ -306,7 +306,8 @@ const REFERENCE_LOOKUPS = {
   MSG: { type: 'message', sql: `SELECT id, name AS label FROM contact_messages WHERE ref = $1` },
   KYC: {
     type: 'kyc',
-    sql: `SELECT k.id, k.user_id, TRIM(CONCAT(u.first_name, ' ', u.last_name)) AS label
+    sql: `SELECT k.id, k.user_id, u.url_key AS user_url_key,
+                 TRIM(CONCAT(u.first_name, ' ', u.last_name)) AS label
           FROM kyc_verifications k JOIN users u ON u.id = k.user_id WHERE k.ref = $1`,
   },
   CMT: {
@@ -321,7 +322,10 @@ const REFERENCE_LOOKUPS = {
   },
   CNV: {
     type: 'conversation',
-    sql: `SELECT id, user_low_id AS user_id, NULL AS label FROM user_conversations WHERE ref = $1`,
+    sql: `SELECT c.id, c.user_low_id AS user_id, u.url_key AS user_url_key, NULL AS label
+          FROM user_conversations c
+          JOIN users u ON u.id = c.user_low_id
+          WHERE c.ref = $1`,
   },
 };
 
@@ -339,9 +343,11 @@ router.get('/lookup', requireStaff, async (req, res) => {
     ref,
     type: lookup.type,
     id: row.id,
+    urlKey: row.url_key || null,
     label: row.label || null,
     fundraiserId: row.campaign_id || null,
     userId: row.user_id || null,
+    userUrlKey: row.user_url_key || null,
     targetType: row.target_type || null,
     userRole: row.role || null,
     userActive: row.is_active ?? null,
@@ -617,7 +623,7 @@ router.get(
   }
 );
 
-router.get('/users/:id', requireStaff, async (req, res) => {
+router.get('/users/:urlKey', requireStaff, async (req, res) => {
   const result = await db.query(
     `SELECT u.*,
             k.status AS kyc_status,
@@ -634,8 +640,8 @@ router.get('/users/:id', requireStaff, async (req, res) => {
      LEFT JOIN kyc_verifications k ON k.user_id = u.id
      LEFT JOIN users db ON db.id = u.deactivated_by
      LEFT JOIN users ub ON ub.id = u.updated_by
-     WHERE u.id = $1`,
-    [req.params.id]
+     WHERE u.url_key = $1`,
+    [req.params.urlKey]
   );
   const row = result.rows[0];
   if (!row) return res.status(404).json({ error: 'User not found' });
@@ -651,7 +657,7 @@ router.get('/users/:id', requireStaff, async (req, res) => {
        WHERE c.organizer_id = $1
        ORDER BY c.updated_at DESC
        LIMIT 40`,
-      [req.params.id]
+      [row.id]
     ),
     db.query(
       `SELECT d.id, d.ref, d.amount, d.currency, d.message, d.created_at, d.is_anonymous,
@@ -661,7 +667,7 @@ router.get('/users/:id', requireStaff, async (req, res) => {
        WHERE d.donor_id = $1 AND d.status = 'succeeded'
        ORDER BY d.created_at DESC
        LIMIT 40`,
-      [req.params.id]
+      [row.id]
     ),
     db.query(
       `SELECT k.*,
@@ -670,7 +676,7 @@ router.get('/users/:id', requireStaff, async (req, res) => {
        FROM kyc_verifications k
        JOIN users u ON u.id = k.user_id
        WHERE k.user_id = $1`,
-      [req.params.id]
+      [row.id]
     ),
   ]);
 
@@ -709,7 +715,7 @@ router.get('/users/:id', requireStaff, async (req, res) => {
 });
 
 router.patch(
-  '/users/:id',
+  '/users/:urlKey',
   requireStaff,
   [body('isActive').optional().isBoolean()],
   async (req, res) => {
@@ -718,7 +724,9 @@ router.patch(
       return res.status(400).json({ errors: errors.array() });
     }
 
-    const target = await db.query('SELECT * FROM users WHERE id = $1', [req.params.id]);
+    const target = await db.query('SELECT * FROM users WHERE url_key = $1', [
+      req.params.urlKey,
+    ]);
     const user = target.rows[0];
     if (!user) return res.status(404).json({ error: 'User not found' });
     if (isStaffRole(user.role) || !isPublicAccountRole(user.role)) {
@@ -744,7 +752,7 @@ router.patch(
          updated_by = $2,
          updated_at = NOW()
        WHERE id = $3`,
-      [nextActive, req.user.id, req.params.id]
+      [nextActive, req.user.id, user.id]
     );
     if (!nextActive) await revokeAllRefreshTokens(user.id);
 
@@ -762,7 +770,7 @@ router.patch(
        LEFT JOIN users db ON db.id = u.deactivated_by
        LEFT JOIN users ub ON ub.id = u.updated_by
        WHERE u.id = $1`,
-      [req.params.id]
+      [user.id]
     );
 
     return res.json({
@@ -810,7 +818,7 @@ router.get(
 
     params.push(limit, offset);
     const result = await db.query(
-      `SELECT u.id, u.email, u.first_name, u.last_name, u.phone, u.deactivated_at,
+      `SELECT u.id, u.url_key, u.email, u.first_name, u.last_name, u.phone, u.deactivated_at,
               u.deactivated_by, u.updated_by,
               db.id AS deactivated_by_id,
               db.first_name AS deactivated_by_first_name,
@@ -852,7 +860,7 @@ router.get(
 
         return {
           id: row.id,
-          recordId: row.id,
+          recordId: row.url_key,
           recordType: 'user',
           recordName:
             [row.first_name, row.last_name].filter(Boolean).join(' ').trim() ||
@@ -868,8 +876,10 @@ router.get(
   }
 );
 
-router.post('/deactivated-users/:id/restore', requireStaff, async (req, res) => {
-  const target = await db.query('SELECT * FROM users WHERE id = $1', [req.params.id]);
+router.post('/deactivated-users/:urlKey/restore', requireStaff, async (req, res) => {
+  const target = await db.query('SELECT * FROM users WHERE url_key = $1', [
+    req.params.urlKey,
+  ]);
   const user = target.rows[0];
   if (!user) return res.status(404).json({ error: 'User not found' });
   if (isStaffRole(user.role) || !isPublicAccountRole(user.role)) {
@@ -887,7 +897,7 @@ router.post('/deactivated-users/:id/restore', requireStaff, async (req, res) => 
        updated_by = $2,
        updated_at = NOW()
      WHERE id = $1`,
-    [req.params.id, req.user.id]
+    [user.id, req.user.id]
   );
 
   return res.json({ ok: true });

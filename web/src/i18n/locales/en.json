@@ -477,6 +477,7 @@
     "copied": "Copied!",
     "reachMore": "Reach more donors by sharing",
     "reachMoreSub": "We've written tailored messages and auto-generated posters based on the fundraiser story for you to share.",
+    "shareOn": "Share on",
     "new": "NEW!",
     "backToShare": "All sharing options",
     "qrTitle": "Share with a QR code",
@@ -488,6 +489,7 @@
     "shareQr": "Share QR code",
     "downloadQr": "Download QR code",
     "channels": {
+      "tiktok": "TikTok",
       "facebook": "Facebook",
       "whatsapp": "WhatsApp",
       "messenger": "Messenger",

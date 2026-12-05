@@ -477,6 +477,7 @@
     "copied": "Copy ta'e!",
     "reachMore": "Hiriidhaan kennaattoota dabalataa ga'i",
     "reachMoreSub": "Ergaawwan fi posterota seenaa fundraiser irratti hundaa'an siif qopheessineerra.",
+    "shareOn": "Irratti qoodi",
     "new": "HAARA!",
     "backToShare": "Filannoo qooduu hunda",
     "qrTitle": "Koodii QR tiin qoodi",
@@ -488,6 +489,7 @@
     "shareQr": "Koodii QR qoodi",
     "downloadQr": "Koodii QR buufadhu",
     "channels": {
+      "tiktok": "TikTok",
       "facebook": "Facebook",
       "whatsapp": "WhatsApp",
       "messenger": "Messenger",

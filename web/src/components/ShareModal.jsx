@@ -1,24 +1,31 @@
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import QRCode from 'qrcode';
 import { api } from '../api/client';
 
 const CHANNELS = [
+  { id: 'tiktok', labelKey: 'tiktok', color: '#000000' },
   { id: 'facebook', labelKey: 'facebook', color: '#1877f2' },
   { id: 'whatsapp', labelKey: 'whatsapp', color: '#25d366' },
   { id: 'messenger', labelKey: 'messenger', color: '#a855f7' },
-  { id: 'story', labelKey: 'story', color: 'linear-gradient(135deg,#f58529,#dd2a7b,#8134af)', badge: true },
   { id: 'email', labelKey: 'email', color: '#9ca3af' },
   { id: 'linkedin', labelKey: 'linkedin', color: '#0a66c2' },
   { id: 'x', labelKey: 'x', color: '#111' },
-  { id: 'qr', labelKey: 'qr', color: '#9ca3af' },
-  { id: 'widget', labelKey: 'widget', color: '#9ca3af' },
-  { id: 'events', labelKey: 'events', color: '#9ca3af' },
 ];
 
 function ChannelIcon({ id }) {
   const common = { width: 18, height: 18, viewBox: '0 0 24 24', fill: 'none', 'aria-hidden': true };
   switch (id) {
+    case 'tiktok':
+      return (
+        <svg {...common}>
+          <path
+            d="M15.2 4c.4 2.1 1.6 3.4 3.8 3.6v3.1a8.6 8.6 0 0 1-3.8-1.1v5.6a5.3 5.3 0 1 1-4.6-5.3v3.2a2.2 2.2 0 1 0 1.5 2.1V4h3.1z"
+            fill="#fff"
+          />
+        </svg>
+      );
     case 'facebook':
       return (
         <svg {...common}>
@@ -46,13 +53,6 @@ function ChannelIcon({ id }) {
           />
         </svg>
       );
-    case 'story':
-      return (
-        <svg {...common}>
-          <rect x="5" y="3" width="14" height="18" rx="4" stroke="#fff" strokeWidth="2" />
-          <circle cx="12" cy="12" r="3" stroke="#fff" strokeWidth="2" />
-        </svg>
-      );
     case 'email':
       return (
         <svg {...common}>
@@ -75,38 +75,6 @@ function ChannelIcon({ id }) {
           <path
             d="M6 6l5.2 6.8L6.4 18H8l4.2-4.5L16.3 18H18l-5.4-7.1L17.6 6H16l-3.9 4.2L8.2 6H6z"
             fill="#fff"
-          />
-        </svg>
-      );
-    case 'qr':
-      return (
-        <svg {...common}>
-          <path
-            d="M5 5h5v5H5V5zm9 0h5v5h-5V5zM5 14h5v5H5v-5zm9 2h2v2h-2v-2zm3-2h2v2h-2v-2zm-3 3h2v2h-2v-2zm3 0h2v3h-2v-3z"
-            fill="#fff"
-          />
-        </svg>
-      );
-    case 'widget':
-      return (
-        <svg {...common}>
-          <path
-            d="M8 8l-4 4 4 4M16 8l4 4-4 4M13 6l-2 12"
-            stroke="#fff"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      );
-    case 'events':
-      return (
-        <svg {...common}>
-          <path
-            d="M12 4v3M8 7a6 6 0 1 0 8 0M12 14v3m-3 0h6"
-            stroke="#fff"
-            strokeWidth="2"
-            strokeLinecap="round"
           />
         </svg>
       );
@@ -136,10 +104,72 @@ function buildShareUrl(channel, url, title) {
   }
 }
 
+async function createQrShareImage(url) {
+  const qrDataUrl = await QRCode.toDataURL(url, {
+    width: 640,
+    margin: 3,
+    errorCorrectionLevel: 'H',
+    color: { dark: '#102416', light: '#ffffff' },
+  });
+  const qrImage = await new Promise((resolve, reject) => {
+    const image = new Image();
+    image.onload = () => resolve(image);
+    image.onerror = reject;
+    image.src = qrDataUrl;
+  });
+
+  const canvas = document.createElement('canvas');
+  canvas.width = 760;
+  canvas.height = 850;
+  const context = canvas.getContext('2d');
+  context.fillStyle = '#ffffff';
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.drawImage(qrImage, 60, 35, 640, 640);
+
+  context.fillStyle = '#102416';
+  context.font = '700 30px Arial, sans-serif';
+  const prompt = 'Scan to open this ';
+  const brand = 'huluFund';
+  const promptWidth = context.measureText(prompt).width;
+  const brandWidth = context.measureText(brand).width;
+  const promptStart = (canvas.width - promptWidth - brandWidth) / 2;
+  context.textAlign = 'left';
+  context.fillText(prompt, promptStart, 730);
+  context.fillStyle = '#82a900';
+  context.fillText(brand, promptStart + promptWidth, 730);
+
+  context.font = '24px Arial, sans-serif';
+  context.fillStyle = '#2563eb';
+  context.textAlign = 'center';
+
+  function drawLinkLine(text, y) {
+    context.fillText(text, canvas.width / 2, y);
+    const width = context.measureText(text).width;
+    context.strokeStyle = '#2563eb';
+    context.lineWidth = 1.5;
+    context.beginPath();
+    context.moveTo((canvas.width - width) / 2, y + 6);
+    context.lineTo((canvas.width + width) / 2, y + 6);
+    context.stroke();
+  }
+
+  const maxWidth = 660;
+  if (context.measureText(url).width <= maxWidth) {
+    drawLinkLine(url, 785);
+  } else {
+    let splitAt = Math.ceil(url.length / 2);
+    const nearbySlash = url.indexOf('/', splitAt);
+    if (nearbySlash > 0 && nearbySlash < url.length - 1) splitAt = nearbySlash + 1;
+    drawLinkLine(url.slice(0, splitAt), 775);
+    drawLinkLine(url.slice(splitAt), 810);
+  }
+
+  return canvas.toDataURL('image/png');
+}
+
 export default function ShareModal({ open, onClose, fundraiser }) {
   const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
-  const [qrOpen, setQrOpen] = useState(false);
   const [qrDataUrl, setQrDataUrl] = useState('');
   const [qrError, setQrError] = useState(false);
   const shareUrl =
@@ -163,7 +193,6 @@ export default function ShareModal({ open, onClose, fundraiser }) {
   useEffect(() => {
     if (!open) {
       setCopied(false);
-      setQrOpen(false);
       setQrDataUrl('');
       setQrError(false);
     }
@@ -171,16 +200,11 @@ export default function ShareModal({ open, onClose, fundraiser }) {
 
   useEffect(() => {
     let cancelled = false;
-    if (!open || !qrOpen || !shareUrl) return undefined;
+    if (!open || !shareUrl) return undefined;
 
     setQrDataUrl('');
     setQrError(false);
-    QRCode.toDataURL(shareUrl, {
-      width: 640,
-      margin: 3,
-      errorCorrectionLevel: 'H',
-      color: { dark: '#102416', light: '#ffffff' },
-    })
+    createQrShareImage(shareUrl)
       .then((dataUrl) => {
         if (!cancelled) setQrDataUrl(dataUrl);
       })
@@ -191,7 +215,7 @@ export default function ShareModal({ open, onClose, fundraiser }) {
     return () => {
       cancelled = true;
     };
-  }, [open, qrOpen, shareUrl]);
+  }, [open, shareUrl]);
 
   if (!open) return null;
 
@@ -218,13 +242,19 @@ export default function ShareModal({ open, onClose, fundraiser }) {
   }
 
   async function onChannel(channelId) {
-    if (channelId === 'qr') {
-      setQrOpen(true);
-      await track('qr');
+    await track(channelId);
+    if (channelId === 'tiktok') {
+      if (navigator.share) {
+        try {
+          await navigator.share({ title, url: shareUrl });
+          return;
+        } catch (error) {
+          if (error?.name === 'AbortError') return;
+        }
+      }
+      await copyLink();
       return;
     }
-
-    await track(channelId);
     const target = buildShareUrl(channelId, shareUrl, title);
     if (target) {
       if (channelId === 'email') {
@@ -237,36 +267,17 @@ export default function ShareModal({ open, onClose, fundraiser }) {
     await copyLink();
   }
 
-  function downloadQrCode() {
+  async function downloadQrCode() {
     if (!qrDataUrl) return;
     const link = document.createElement('a');
     const safeTitle = title.replace(/[^\w-]+/g, '-').replace(/^-|-$/g, '').toLowerCase();
     link.href = qrDataUrl;
     link.download = `${safeTitle || 'hulufund'}-qr-code.png`;
     link.click();
+    await track('qr');
   }
 
-  async function shareQrCode() {
-    if (!qrDataUrl) return;
-    try {
-      const response = await fetch(qrDataUrl);
-      const blob = await response.blob();
-      const file = new File([blob], 'hulufund-qr-code.png', { type: 'image/png' });
-      if (navigator.canShare?.({ files: [file] })) {
-        await navigator.share({
-          title,
-          text: t('share.qrShareText'),
-          files: [file],
-        });
-        return;
-      }
-    } catch (error) {
-      if (error?.name === 'AbortError') return;
-    }
-    downloadQrCode();
-  }
-
-  return (
+  return createPortal(
     <div className="share-modal-backdrop" role="presentation" onClick={onClose}>
       <div
         className="share-modal"
@@ -304,80 +315,66 @@ export default function ShareModal({ open, onClose, fundraiser }) {
               </button>
             </div>
           </div>
+
+          <div className="share-qr-inline">
+            <div className="share-qr-inline-head">
+              <div>
+                <p className="share-link-label">{t('share.channels.qr')}</p>
+                <p className="share-qr-inline-help">{t('share.qrHelp')}</p>
+              </div>
+              <button
+                type="button"
+                className="share-qr-download"
+                onClick={downloadQrCode}
+                disabled={!qrDataUrl}
+                aria-label={t('share.downloadQr')}
+                title={t('share.downloadQr')}
+              >
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden>
+                  <path d="M12 3v12m0 0 4-4m-4 4-4-4M5 20h14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </button>
+            </div>
+            <div className="share-qr-card" aria-live="polite">
+              {qrDataUrl ? (
+                <img src={qrDataUrl} alt={t('share.qrAlt', { title })} />
+              ) : qrError ? (
+                <p className="error">{t('share.qrError')}</p>
+              ) : (
+                <div className="share-qr-loading">{t('share.qrLoading')}</div>
+              )}
+            </div>
+          </div>
         </div>
 
         <div className="share-modal-body">
-          {qrOpen ? (
-            <div className="share-qr-view">
-              <button
-                type="button"
-                className="share-qr-back"
-                onClick={() => setQrOpen(false)}
-              >
-                <span aria-hidden>←</span> {t('share.backToShare')}
-              </button>
-              <h3>{t('share.qrTitle')}</h3>
-              <p className="share-modal-lead">{t('share.qrHelp')}</p>
-
-              <div className="share-qr-card" aria-live="polite">
-                {qrDataUrl ? (
-                  <img src={qrDataUrl} alt={t('share.qrAlt', { title })} />
-                ) : qrError ? (
-                  <p className="error">{t('share.qrError')}</p>
-                ) : (
-                  <div className="share-qr-loading">{t('share.qrLoading')}</div>
-                )}
-              </div>
-
-              <p className="share-qr-url" title={shareUrl}>{shareUrl}</p>
-              <div className="share-qr-actions">
+          <h3>{t('share.shareOn')}</h3>
+          <div className="share-channel-grid">
+            {CHANNELS.map((ch) => {
+              const label = t(`share.channels.${ch.labelKey}`);
+              return (
                 <button
+                  key={ch.id}
                   type="button"
-                  className="btn btn-secondary"
-                  onClick={shareQrCode}
-                  disabled={!qrDataUrl}
+                  className="share-channel"
+                  onClick={() => onChannel(ch.id)}
+                  aria-label={label}
+                  title={label}
                 >
-                  {t('share.shareQr')}
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-outline"
-                  onClick={downloadQrCode}
-                  disabled={!qrDataUrl}
-                >
-                  {t('share.downloadQr')}
-                </button>
-              </div>
-            </div>
-          ) : (
-            <>
-              <h3>{t('share.reachMore')}</h3>
-              <p className="share-modal-lead">{t('share.reachMoreSub')}</p>
-
-              <div className="share-channel-grid">
-                {CHANNELS.map((ch) => (
-                  <button
-                    key={ch.id}
-                    type="button"
-                    className="share-channel"
-                    onClick={() => onChannel(ch.id)}
+                  <span
+                    className="share-channel-icon"
+                    style={{ background: ch.color }}
+                    aria-hidden
                   >
-                    <span
-                      className="share-channel-icon"
-                      style={{ background: ch.color }}
-                      aria-hidden
-                    >
-                      <ChannelIcon id={ch.id} />
-                    </span>
-                    <span className="share-channel-label">{t(`share.channels.${ch.labelKey}`)}</span>
-                    {ch.badge ? <span className="share-channel-badge">{t('share.new')}</span> : null}
-                  </button>
-                ))}
-              </div>
-            </>
-          )}
+                    <ChannelIcon id={ch.id} />
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

@@ -840,6 +840,21 @@ const REFERENCE_PREFIXES = {
   user_conversations: 'CNV',
 };
 
+async function ensureUserUrlKeys() {
+  await db.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS url_key VARCHAR(24)`);
+  await db.query(
+    `UPDATE users
+     SET url_key = 'u_' || encode(gen_random_bytes(10), 'hex')
+     WHERE url_key IS NULL`
+  );
+  await db.query(
+    `ALTER TABLE users
+     ALTER COLUMN url_key SET DEFAULT ('u_' || encode(gen_random_bytes(10), 'hex')),
+     ALTER COLUMN url_key SET NOT NULL`
+  );
+  await db.query(`CREATE UNIQUE INDEX IF NOT EXISTS users_url_key_unique ON users(url_key)`);
+}
+
 async function ensureReferenceCodes() {
   for (const [table, prefix] of Object.entries(REFERENCE_PREFIXES)) {
     const seq = `${table}_ref_seq`;
@@ -946,6 +961,7 @@ async function runMigrations() {
   await ensureCommentRepliesAndLikes();
   await ensureApiRequestLogsTable();
   await ensureTimestamps();
+  await ensureUserUrlKeys();
   await ensureReferenceCodes();
   await ensureCampaignShortCodes();
   await ensureReceivingAccountsTables();

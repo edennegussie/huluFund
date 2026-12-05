@@ -5109,12 +5109,15 @@ a.organizer-card-name:hover {
   align-items: center;
   justify-content: center;
   padding: 1rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   animation: shareFade 0.18s ease;
 }
 
 .share-modal {
   width: min(560px, 100%);
-  max-height: min(92vh, 720px);
+  max-height: min(calc(100dvh - 2rem), 720px);
+  flex-shrink: 0;
   overflow: auto;
   background: var(--white);
   border-radius: 22px;
@@ -5216,13 +5219,13 @@ a.organizer-card-name:hover {
 }
 
 .share-modal-body {
-  padding: 1.35rem 1.35rem 1.55rem;
+  padding: 0.95rem 1.35rem 1.15rem;
 }
 
 .share-modal-body h3 {
-  margin: 0 0 0.45rem;
+  margin: 0 0 0.65rem;
   font-family: var(--font-body);
-  font-size: 1.15rem;
+  font-size: 1rem;
   font-weight: 800;
   letter-spacing: -0.02em;
   color: var(--ink);
@@ -5236,80 +5239,77 @@ a.organizer-card-name:hover {
   max-width: 36rem;
 }
 
-.share-qr-view {
-  display: grid;
-  justify-items: center;
-  text-align: center;
+.share-qr-inline {
+  margin-top: 0.75rem;
+  padding: 0.8rem 1rem 0.9rem;
+  border-radius: 14px;
+  background: var(--white);
+  box-shadow: 0 1px 2px rgba(16, 36, 22, 0.06);
 }
 
-.share-qr-view .share-modal-lead {
-  margin-bottom: 1rem;
+.share-qr-inline-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
 }
 
-.share-qr-back {
-  justify-self: start;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  margin: -0.2rem 0 0.9rem;
-  padding: 0.25rem 0;
-  border: none;
-  background: transparent;
-  color: #52603b;
-  font: inherit;
-  font-size: 0.88rem;
-  font-weight: 700;
+.share-qr-inline-head .share-link-label {
+  margin-bottom: 0.15rem;
+}
+
+.share-qr-inline-help {
+  margin: 0;
+  color: #6b7280;
+  font-size: 0.78rem;
+  line-height: 1.35;
+}
+
+.share-qr-download {
+  display: inline-grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  flex-shrink: 0;
+  border: 1px solid rgba(16, 36, 22, 0.14);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
   cursor: pointer;
 }
 
-.share-qr-back:hover {
-  color: var(--ink);
+.share-qr-download:hover:not(:disabled) {
+  border-color: rgba(16, 36, 22, 0.3);
+  background: #f7faf4;
+}
+
+.share-qr-download:disabled {
+  opacity: 0.45;
+  cursor: wait;
 }
 
 .share-qr-card {
   display: grid;
   place-items: center;
-  width: min(280px, 76vw);
-  aspect-ratio: 1;
-  padding: 0.8rem;
+  width: min(190px, 60vw);
+  min-height: min(190px, 60vw);
+  margin: 0.65rem auto 0;
+  padding: 0.45rem;
   border: 1px solid rgba(16, 36, 22, 0.1);
-  border-radius: 18px;
+  border-radius: 12px;
   background: #fff;
-  box-shadow: 0 8px 26px rgba(16, 36, 22, 0.1);
 }
 
 .share-qr-card img {
   display: block;
   width: 100%;
-  height: 100%;
+  height: auto;
   border-radius: 8px;
 }
 
 .share-qr-loading {
   color: #6b7280;
   font-size: 0.9rem;
-}
-
-.share-qr-url {
-  max-width: 100%;
-  margin: 0.85rem 0 0;
-  color: #6b7280;
-  font-size: 0.78rem;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.share-qr-actions {
-  display: flex;
-  justify-content: center;
-  gap: 0.65rem;
-  width: 100%;
-  margin-top: 1rem;
-}
-
-.share-qr-actions .btn {
-  min-width: 9rem;
 }
 
 /* Report modal — dropdown layout (attached design) */
@@ -5592,23 +5592,25 @@ a.organizer-card-name:hover {
 }
 
 .share-channel-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.35rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.65rem;
 }
 
 .share-channel {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 0.75rem;
-  width: 100%;
+  justify-content: center;
+  width: 2.8rem;
+  height: 2.8rem;
   border: none;
   background: transparent;
-  padding: 0.55rem 0.15rem;
+  padding: 0.15rem;
   cursor: pointer;
-  text-align: left;
   color: var(--ink);
-  border-radius: 10px;
+  border-radius: 999px;
 }
 
 .share-channel:hover {
@@ -5616,30 +5618,13 @@ a.organizer-card-name:hover {
 }
 
 .share-channel-icon {
-  width: 2.35rem;
-  height: 2.35rem;
+  width: 2.5rem;
+  height: 2.5rem;
   border-radius: 50%;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-}
-
-.share-channel-label {
-  font-size: 0.98rem;
-  font-weight: 650;
-}
-
-.share-channel-badge {
-  margin-left: 0.15rem;
-  background: var(--lime);
-  color: var(--ink);
-  font-size: 0.62rem;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  padding: 0.18rem 0.4rem;
-  border-radius: 4px;
-  line-height: 1;
 }
 
 @keyframes shareFade {
@@ -5681,8 +5666,7 @@ a.organizer-card-name:hover {
 
 @media (max-width: 520px) {
   .share-channel-grid {
-    grid-template-columns: 1fr;
-    gap: 0.15rem;
+    gap: 0.5rem;
   }
 
   .share-link-row {
@@ -5694,13 +5678,6 @@ a.organizer-card-name:hover {
     justify-content: center;
   }
 
-  .share-qr-actions {
-    flex-direction: column;
-  }
-
-  .share-qr-actions .btn {
-    width: 100%;
-  }
 }
 
 .sr-only {
