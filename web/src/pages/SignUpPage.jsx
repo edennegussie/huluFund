@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 import { safeNextPath } from '../utils/safeNextPath';
+import PasswordInput from '../components/PasswordInput';
 
 const MODES = [
   { id: 'password', labelKey: 'auth.modePassword' },
@@ -159,8 +160,8 @@ export default function SignUpPage() {
               </label>
               <label>
                 {t('auth.password')}
-                <input
-                  type="password"
+                <PasswordInput
+                  autoComplete="new-password"
                   minLength={8}
                   value={form.password}
                   onChange={set('password')}
