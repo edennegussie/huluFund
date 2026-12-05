@@ -1,6 +1,7 @@
 const bcrypt = require('bcryptjs');
 const db = require('./config/db');
 const { shouldSeedDemoData } = require('./config/env');
+const { RECEIVING_PLATFORMS } = require('./utils/receivingAccounts');
 
 async function waitForDb(retries = 30) {
   for (let i = 0; i < retries; i += 1) {
@@ -890,6 +891,7 @@ async function ensureCampaignShortCodes() {
 
 /** Organizer receiving destinations (direct deposit rails — not platform payouts). */
 async function ensureReceivingAccountsTables() {
+  const platformValues = RECEIVING_PLATFORMS.map((platform) => `'${platform}'`).join(', ');
   await db.query(`
     CREATE TABLE IF NOT EXISTS user_receiving_accounts (
       id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -905,11 +907,25 @@ async function ensureReceivingAccountsTables() {
     CREATE INDEX IF NOT EXISTS idx_user_receiving_accounts_user
     ON user_receiving_accounts (user_id)
   `);
-  await addConstraintIfMissing(
-    'user_receiving_accounts',
-    'user_receiving_accounts_platform_check',
-    `CHECK (platform IN ('telebirr', 'mpesa', 'cbe', 'boa', 'awash', 'chapa'))`
-  );
+  await db.query(`
+    DO $$
+    BEGIN
+      PERFORM pg_advisory_xact_lock(hashtext('hulufund_user_receiving_platforms'));
+      IF NOT EXISTS (
+        SELECT 1
+        FROM pg_constraint
+        WHERE conname = 'user_receiving_accounts_platform_check'
+          AND pg_get_constraintdef(oid) LIKE '%dbe%'
+      ) THEN
+        ALTER TABLE user_receiving_accounts
+          DROP CONSTRAINT IF EXISTS user_receiving_accounts_platform_check;
+        ALTER TABLE user_receiving_accounts
+          ADD CONSTRAINT user_receiving_accounts_platform_check
+          CHECK (platform IN (${platformValues}));
+      END IF;
+    END
+    $$;
+  `);
 
   await db.query(`
     CREATE TABLE IF NOT EXISTS campaign_receiving_accounts (
@@ -927,11 +943,25 @@ async function ensureReceivingAccountsTables() {
     CREATE INDEX IF NOT EXISTS idx_campaign_receiving_accounts_campaign
     ON campaign_receiving_accounts (campaign_id)
   `);
-  await addConstraintIfMissing(
-    'campaign_receiving_accounts',
-    'campaign_receiving_accounts_platform_check',
-    `CHECK (platform IN ('telebirr', 'mpesa', 'cbe', 'boa', 'awash', 'chapa'))`
-  );
+  await db.query(`
+    DO $$
+    BEGIN
+      PERFORM pg_advisory_xact_lock(hashtext('hulufund_campaign_receiving_platforms'));
+      IF NOT EXISTS (
+        SELECT 1
+        FROM pg_constraint
+        WHERE conname = 'campaign_receiving_accounts_platform_check'
+          AND pg_get_constraintdef(oid) LIKE '%dbe%'
+      ) THEN
+        ALTER TABLE campaign_receiving_accounts
+          DROP CONSTRAINT IF EXISTS campaign_receiving_accounts_platform_check;
+        ALTER TABLE campaign_receiving_accounts
+          ADD CONSTRAINT campaign_receiving_accounts_platform_check
+          CHECK (platform IN (${platformValues}));
+      END IF;
+    END
+    $$;
+  `);
 }
 
 async function runMigrations() {

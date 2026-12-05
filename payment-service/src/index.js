@@ -77,6 +77,46 @@ const METHODS = [
   },
 ];
 
+const ADDITIONAL_ETHIOPIAN_BANKS = [
+  ['dashen', 'Dashen Bank'],
+  ['wegagen', 'Wegagen Bank'],
+  ['hibret', 'Hibret Bank'],
+  ['nib', 'Nib International Bank'],
+  ['coop', 'Cooperative Bank of Oromia'],
+  ['lion', 'Lion International Bank'],
+  ['oromia', 'Oromia Bank'],
+  ['zemen', 'Zemen Bank'],
+  ['bunna', 'Bunna Bank'],
+  ['berhan', 'Berhan Bank'],
+  ['abay', 'Abay Bank'],
+  ['addis', 'Addis International Bank'],
+  ['global', 'Global Bank Ethiopia'],
+  ['enat', 'Enat Bank'],
+  ['zamzam', 'ZamZam Bank'],
+  ['hijra', 'Hijra Bank'],
+  ['siinqee', 'Siinqee Bank'],
+  ['shabelle', 'Shabelle Bank'],
+  ['gadaa', 'Gadaa Bank'],
+  ['tsehay', 'Tsehay Bank'],
+  ['ahadu', 'Ahadu Bank'],
+  ['amhara', 'Amhara Bank'],
+  ['sidama', 'Sidama Bank'],
+  ['gohbetoch', 'Goh Betoch Bank'],
+  ['tsedey', 'Tsedey Bank'],
+  ['siket', 'Siket Bank'],
+  ['dbe', 'Development Bank of Ethiopia'],
+];
+
+METHODS.push(
+  ...ADDITIONAL_ETHIOPIAN_BANKS.map(([id, name]) => ({
+    id,
+    name,
+    category: 'bank',
+    status: 'active',
+    fields: ['accountNumber', 'phone'],
+  }))
+);
+
 const METHOD_IDS = new Set(METHODS.map((m) => m.id));
 
 app.get('/health', (_req, res) => {
