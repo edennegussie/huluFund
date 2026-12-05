@@ -409,8 +409,18 @@ async function dropCampaignUrgentFlag() {
   await db.query(`ALTER TABLE campaigns DROP COLUMN IF EXISTS is_urgent`);
 }
 
-async function ensureExtraFundraiserCategories() {
-  const extras = [
+/** Upsert the full category catalog (schema seed + extras) so empty DBs are complete. */
+async function ensureFundraiserCategories() {
+  const categories = [
+    ['medical', 'Medical', 'ሕክምና', 'Fayyaa', 'Medical bills and health emergencies', 'heart-pulse', 1],
+    ['emergency', 'Emergency', 'አደጋ', 'Balaa Tasaa', 'Urgent crisis support', 'alert', 2],
+    ['education', 'Education', 'ትምህርት', 'Barnoota', 'School fees and learning support', 'book', 3],
+    ['memorial', 'Memorial', 'መታሰቢያ', 'Yaadannoo', 'Funeral and remembrance costs', 'candle', 4],
+    ['animals', 'Animals', 'እንስሳት', 'Bineensota', 'Pets and animal rescue', 'paw', 5],
+    ['business', 'Business', 'ንግድ', 'Daldala', 'Small business and startups', 'briefcase', 6],
+    ['community', 'Community', 'ማህበረሰብ', 'Hawaasa', 'Neighborhood and community projects', 'users', 7],
+    ['creative', 'Creative', 'ፈጠራ', 'Uumama', 'Arts, music, and creative work', 'palette', 8],
+    ['family', 'Family', 'ቤተሰብ', 'Maatii', 'Family support and celebrations', 'home', 9],
     [
       'corridor-development',
       'Corridor Development',
@@ -447,9 +457,10 @@ async function ensureExtraFundraiserCategories() {
       'heart-handshake',
       13,
     ],
+    ['other', 'Other', 'ሌላ', 'Kan biroo', 'Everything else', 'sparkles', 14],
   ];
 
-  for (const row of extras) {
+  for (const row of categories) {
     await db.query(
       `INSERT INTO categories (slug, name_en, name_am, name_om, description_en, icon, sort_order)
        VALUES ($1, $2, $3, $4, $5, $6, $7)
@@ -464,10 +475,6 @@ async function ensureExtraFundraiserCategories() {
       row
     );
   }
-
-  await db.query(
-    `UPDATE categories SET sort_order = 14 WHERE slug = 'other' AND sort_order < 14`
-  );
 }
 
 /** Ensure campaign_status enum matches product statuses (incl. paused/hidden). */
@@ -976,7 +983,7 @@ async function runMigrations() {
   await ensureCampaignIsVerified();
   await ensureUserIsVerified();
   await ensureUserDeactivationAudit();
-  await ensureExtraFundraiserCategories();
+  await ensureFundraiserCategories();
   await dropCampaignUrgentFlag();
   await migrateCampaignStatuses();
   await ensureVerificationDocsTable();

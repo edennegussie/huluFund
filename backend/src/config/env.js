@@ -34,9 +34,7 @@ function productionConfigProblems() {
     secretProblem('PAYMENT_SERVICE_API_KEY', { minLength: 24 }),
   ].filter(Boolean);
 
-  if (process.env.SEED_DEMO_DATA === 'true') {
-    problems.push('SEED_DEMO_DATA=true would create demo accounts with a published password');
-  }
+  // SEED_DEMO_DATA=true is allowed when explicitly set (e.g. demo/staging hosts).
   const cors = String(process.env.CORS_ORIGIN || '*').trim();
   if (!cors || cors === '*') {
     problems.push('CORS_ORIGIN must list the web and admin origins explicitly');

@@ -148,7 +148,7 @@ describe('production configuration', () => {
     }
   };
 
-  it('refuses published development secrets and demo seeding', () => {
+  it('refuses published development secrets', () => {
     const { assertProductionConfig, productionConfigProblems } = require('../src/config/env');
     try {
       Object.assign(process.env, {
@@ -160,7 +160,7 @@ describe('production configuration', () => {
         CORS_ORIGIN: '*',
         DATABASE_URL: 'postgres://hulufund:hulufund_secret@db:5432/hulufund',
       });
-      assert.equal(productionConfigProblems().length, 6);
+      assert.equal(productionConfigProblems().length, 5);
       assert.throws(assertProductionConfig, /Refusing to start in production/);
     } finally {
       restore();
