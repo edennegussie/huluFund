@@ -43,7 +43,7 @@ Users see their references in the web app (fundraiser page, Manage, My fundraise
 
 ## Short share links
 
-Every fundraiser gets a random 9-character hex `campaigns.short_code` (e.g. `0eaec20c8`). Fundraiser API responses include `shortUrl` (`SHORT_LINK_BASE/<code>`), which the Share dialog copies and posts. The API serves `GET /:code` at its root and answers with a 302 redirect to `WEB_APP_URL/fundraisers/<slug>`, or to the home page when the fundraiser is unknown, deleted or not public. In production, set `SHORT_LINK_BASE=https://hulufund.me` and route that domain to the API.
+Every fundraiser gets a random 9-character hex `campaigns.short_code` (e.g. `0eaec20c8`). Fundraiser API responses include `shortUrl` (`SHORT_LINK_BASE/<code>`, defaulting to `WEB_APP_URL/<code>`), which the Share dialog copies, posts and encodes in the QR code. The `short_links` table is the link directory: `code` → `target_path` (a web-app path such as `/fundraisers/<slug>`, kept relative so links survive domain changes), an optional `campaign_id`, and `click_count` / `last_clicked_at`. A trigger on `campaigns` inserts the row for every new fundraiser, and boot backfills any fundraiser without one. The web app routes `/:code` to `GET /api/short-links/:code` (returns `{ path }`; 404 for unknown codes or fundraisers that are not publicly visible) and opens that path, or the home page. The API also serves `GET /:code` at its root with a 302 redirect to `WEB_APP_URL<path>`, so links issued on the API domain keep working. Both count a click. For a dedicated short domain (e.g. `https://hulufund.me`), point it at the web app or the API and set `SHORT_LINK_BASE` to it.
 
 ## Fundraiser statuses
 

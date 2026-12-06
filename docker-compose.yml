@@ -62,7 +62,7 @@ services:
       API_LOG_RETENTION_DAYS: ${API_LOG_RETENTION_DAYS:-90}
       CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:5173,http://localhost:5174}
       UPLOAD_DIR: /app/uploads
-      SHORT_LINK_BASE: ${SHORT_LINK_BASE:-http://localhost:4000}
+      SHORT_LINK_BASE: ${SHORT_LINK_BASE:-}
       WEB_APP_URL: ${WEB_APP_URL:-http://localhost:5173}
     ports:
       - "${API_PORT:-4000}:4000"

@@ -896,6 +896,45 @@ async function ensureCampaignShortCodes() {
   );
 }
 
+/**
+ * Short link directory: code → long path on the web app (e.g. /fundraisers/<slug>).
+ * Paths stay relative so links survive a change of web or short domain.
+ */
+async function ensureShortLinksTable() {
+  await db.query(`
+    CREATE TABLE IF NOT EXISTS short_links (
+      code VARCHAR(16) PRIMARY KEY,
+      target_path TEXT NOT NULL
+        CHECK (target_path LIKE '/%' AND target_path NOT LIKE '//%'),
+      campaign_id UUID UNIQUE REFERENCES campaigns(id) ON DELETE CASCADE,
+      click_count INTEGER NOT NULL DEFAULT 0,
+      last_clicked_at TIMESTAMPTZ,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `);
+  await db.query(`
+    CREATE OR REPLACE FUNCTION create_campaign_short_link() RETURNS trigger AS $$
+    BEGIN
+      INSERT INTO short_links (code, target_path, campaign_id)
+      VALUES (NEW.short_code, '/fundraisers/' || NEW.slug, NEW.id)
+      ON CONFLICT DO NOTHING;
+      RETURN NEW;
+    END;
+    $$ LANGUAGE plpgsql
+  `);
+  await db.query(`DROP TRIGGER IF EXISTS trg_campaign_short_link ON campaigns`);
+  await db.query(`
+    CREATE TRIGGER trg_campaign_short_link
+    AFTER INSERT ON campaigns
+    FOR EACH ROW EXECUTE FUNCTION create_campaign_short_link()
+  `);
+  await db.query(`
+    INSERT INTO short_links (code, target_path, campaign_id)
+    SELECT short_code, '/fundraisers/' || slug, id FROM campaigns
+    ON CONFLICT DO NOTHING
+  `);
+}
+
 /** Organizer receiving destinations (direct deposit rails — not platform payouts). */
 async function ensureReceivingAccountsTables() {
   const platformValues = RECEIVING_PLATFORMS.map((platform) => `'${platform}'`).join(', ');
@@ -1001,6 +1040,7 @@ async function runMigrations() {
   await ensureUserUrlKeys();
   await ensureReferenceCodes();
   await ensureCampaignShortCodes();
+  await ensureShortLinksTable();
   await ensureReceivingAccountsTables();
   await ensureIntegrityConstraints();
   await db.query(`ALTER TABLE campaigns ALTER COLUMN currency SET DEFAULT 'ETB'`);

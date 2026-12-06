@@ -1,4 +1,7 @@
-import { Navigate, Routes, Route, useParams } from 'react-router-dom';
+import { useEffect } from 'react';
+import { Navigate, Routes, Route, useNavigate, useParams } from 'react-router-dom';
+import { api } from './api/client';
+import { safeNextPath } from './utils/safeNextPath';
 import Layout from './components/Layout';
 import HomePage from './pages/HomePage';
 import FundraiserPage from './pages/FundraiserPage';
@@ -32,6 +35,33 @@ function LegacyFundraiserManageRedirect() {
   return <Navigate to={`/fundraisers/${slug}/manage`} replace />;
 }
 
+const SHORT_CODE_PATTERN = /^[0-9a-f]{9}$/i;
+
+/** Short share links (`/<code>`) open the page they map to, or the home page if it is gone. */
+function ShortLinkRedirect() {
+  const { code } = useParams();
+  const navigate = useNavigate();
+  const valid = SHORT_CODE_PATTERN.test(code || '');
+
+  useEffect(() => {
+    if (!valid) return undefined;
+    let cancelled = false;
+    api(`/api/short-links/${code.toLowerCase()}`)
+      .then((data) => {
+        if (!cancelled) navigate(safeNextPath(data.path, '/'), { replace: true });
+      })
+      .catch(() => {
+        if (!cancelled) navigate('/', { replace: true });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [code, valid, navigate]);
+
+  if (!valid) return <Navigate to="/" replace />;
+  return null;
+}
+
 export default function App() {
   return (
     <Routes>
@@ -61,6 +91,7 @@ export default function App() {
         <Route path="/profile/:userId" element={<PublicProfilePage />} />
         <Route path="/messages" element={<MessagesPage />} />
         <Route path="/settings" element={<SettingsPage />} />
+        <Route path="/:code" element={<ShortLinkRedirect />} />
       </Route>
     </Routes>
   );

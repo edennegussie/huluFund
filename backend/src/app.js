@@ -12,11 +12,16 @@ const contactRoutes = require('./routes/contact');
 const messageRoutes = require('./routes/messages');
 const receivingAccountsRoutes = require('./routes/receivingAccounts');
 const adminRoutes = require('./routes/admin');
+const shortLinkRoutes = require('./routes/shortLinks');
 const { requestLogger } = require('./middleware/requestLogger');
 const { securityHeaders, uploadHeaders } = require('./middleware/securityHeaders');
 const { uploadDir } = require('./middleware/upload');
 const db = require('./config/db');
-const { SHORT_CODE_PATTERN, webAppBase } = require('./utils/shortLinks');
+const {
+  SHORT_CODE_PATTERN,
+  webAppBase,
+  resolveShortLink,
+} = require('./utils/shortLinks');
 
 function corsOrigin() {
   const raw = process.env.CORS_ORIGIN || '*';
@@ -92,6 +97,7 @@ function createApp() {
   app.use('/api/messages', messageRoutes);
   app.use('/api/me/receiving-accounts', receivingAccountsRoutes);
   app.use('/api/admin', adminRoutes);
+  app.use('/api/short-links', shortLinkRoutes);
 
   app.use('/api', (_req, res) => {
     res.status(404).json({ error: 'Not found' });
@@ -101,15 +107,9 @@ function createApp() {
   app.get('/:code', async (req, res) => {
     const code = String(req.params.code || '').toLowerCase();
     if (!SHORT_CODE_PATTERN.test(code)) return res.status(404).json({ error: 'Not found' });
-    const result = await db.query(
-      `SELECT slug FROM campaigns
-       WHERE short_code = $1 AND deleted_at IS NULL
-         AND status IN ('active', 'paused', 'completed', 'closed')`,
-      [code]
-    );
-    const slug = result.rows[0]?.slug;
+    const targetPath = await resolveShortLink(code);
     res.set('Cache-Control', 'no-store');
-    return res.redirect(302, slug ? `${webAppBase()}/fundraisers/${slug}` : `${webAppBase()}/`);
+    return res.redirect(302, `${webAppBase()}${targetPath || '/'}`);
   });
 
   app.use((err, _req, res, _next) => {

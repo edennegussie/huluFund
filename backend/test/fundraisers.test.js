@@ -209,3 +209,84 @@ describe('staff fundraiser views', () => {
     await request.get('/api/admin/staff').set(auth(manager.token)).expect(403);
   });
 });
+
+describe('short share links', () => {
+  const saved = {};
+  before(() => {
+    saved.SHORT_LINK_BASE = process.env.SHORT_LINK_BASE;
+    saved.WEB_APP_URL = process.env.WEB_APP_URL;
+    delete process.env.SHORT_LINK_BASE;
+    process.env.WEB_APP_URL = 'https://web.example.test/';
+  });
+  after(() => {
+    for (const [key, value] of Object.entries(saved)) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+  });
+
+  it('short URLs live on the web app unless a short domain is configured', async () => {
+    const owner = await h.signUpMember(request);
+    const { body } = await h.createFundraiser(request, owner.token);
+    const { shortCode, shortUrl } = body.fundraiser;
+    assert.match(shortCode, /^[0-9a-f]{9}$/);
+    assert.equal(shortUrl, `https://web.example.test/${shortCode}`);
+
+    process.env.SHORT_LINK_BASE = 'https://hulu.example';
+    const res = await request.get(`/api/fundraisers/${body.fundraiser.slug}`).expect(200);
+    assert.equal(res.body.fundraiser.shortUrl, `https://hulu.example/${shortCode}`);
+    delete process.env.SHORT_LINK_BASE;
+  });
+
+  it('maps every new fundraiser’s code to its long path in short_links', async () => {
+    const owner = await h.signUpMember(request);
+    const { body } = await h.createFundraiser(request, owner.token);
+    const row = await h.query(
+      'SELECT code, target_path, campaign_id, click_count FROM short_links WHERE campaign_id = $1',
+      [body.fundraiser.id]
+    );
+    assert.deepEqual(row.rows[0], {
+      code: body.fundraiser.shortCode,
+      target_path: `/fundraisers/${body.fundraiser.slug}`,
+      campaign_id: body.fundraiser.id,
+      click_count: 0,
+    });
+  });
+
+  it('resolves a public fundraiser’s code case-insensitively and counts clicks', async () => {
+    const owner = await h.signUpMember(request);
+    const { body } = await h.createFundraiser(request, owner.token);
+    const { shortCode, slug } = body.fundraiser;
+
+    const res = await request.get(`/api/short-links/${shortCode.toUpperCase()}`).expect(200);
+    assert.deepEqual(res.body, { path: `/fundraisers/${slug}` });
+
+    const redirect = await request.get(`/${shortCode}`).expect(302);
+    assert.equal(redirect.headers.location, `https://web.example.test/fundraisers/${slug}`);
+
+    const row = await h.query(
+      'SELECT click_count, last_clicked_at FROM short_links WHERE code = $1',
+      [shortCode]
+    );
+    assert.equal(row.rows[0].click_count, 2);
+    assert.ok(row.rows[0].last_clicked_at);
+  });
+
+  it('does not resolve drafts, deleted fundraisers or malformed codes', async () => {
+    const owner = await h.signUpMember(request);
+    const draft = await h.createFundraiser(request, owner.token, { publish: false });
+    await request.get(`/api/short-links/${draft.body.fundraiser.shortCode}`).expect(404);
+
+    const live = await h.createFundraiser(request, owner.token);
+    await request.delete(`/api/fundraisers/${live.body.fundraiser.id}`).set(auth(owner.token));
+    await request.get(`/api/short-links/${live.body.fundraiser.shortCode}`).expect(404);
+    const redirect = await request.get(`/${live.body.fundraiser.shortCode}`).expect(302);
+    assert.equal(redirect.headers.location, 'https://web.example.test/');
+
+    await request.get('/api/short-links/not-a-code').expect(404);
+    const clicks = await h.query('SELECT click_count FROM short_links WHERE code = $1', [
+      draft.body.fundraiser.shortCode,
+    ]);
+    assert.equal(clicks.rows[0].click_count, 0);
+  });
+});

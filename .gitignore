@@ -12,3 +12,6 @@ coverage/
 .vscode/
 mobile/node_modules/
 mobile/.expo/
+
+# Generated user guides (local only)
+docs/user-guides/
